@@ -5,6 +5,15 @@ Toutes les modifications notables seront documentées dans ce fichier par Releas
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les versions suivent
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.1.1](https://github.com/N0thyTVOff/site-projet-anthony/compare/v0.1.0...v0.1.1) (2026-08-04)
+
+
+### Corrections
+
+* **deploy:** activer le certificat HTTPS ([#12](https://github.com/N0thyTVOff/site-projet-anthony/issues/12)) ([42cd0ea](https://github.com/N0thyTVOff/site-projet-anthony/commit/42cd0ea0598705f1217d8bd8484d6038ed72f3e4))
+* **deploy:** exposer les erreurs AutoSSL ([#14](https://github.com/N0thyTVOff/site-projet-anthony/issues/14)) ([898e40a](https://github.com/N0thyTVOff/site-projet-anthony/commit/898e40a77c67196ebec45197e06f8d2b08415981))
+* **site:** finaliser HTTPS et indexation ([#15](https://github.com/N0thyTVOff/site-projet-anthony/issues/15)) ([72a7a0d](https://github.com/N0thyTVOff/site-projet-anthony/commit/72a7a0d48611bf99ff06edc8d42d8149365cc68c))
+
 ## 0.1.0 (2026-08-04)
 
 
