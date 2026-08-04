@@ -53,14 +53,20 @@ Avant le premier déploiement :
 | Secret                     | Contenu attendu                                   |
 | -------------------------- | ------------------------------------------------- |
 | `CPANEL_SERVER`            | Nom technique du serveur O2Switch, sans protocole |
-| `CPANEL_USERNAME`          | Identifiant cPanel                                |
+| `CPANEL_USERNAME`          | Identifiant cPanel qui possède le jeton API       |
 | `CPANEL_API_TOKEN`         | Jeton API cPanel dédié                            |
+| `O2SWITCH_SSH_USERNAME`    | Identifiant du compte SSH, notamment de la Lune   |
+| `O2SWITCH_HOME_PATH`       | Racine absolue du compte SSH isolé                |
 | `O2SWITCH_SSH_PRIVATE_KEY` | Clé privée SSH dédiée                             |
 | `O2SWITCH_DEPLOY_PATH`     | Chemin absolu du dossier publié                   |
 | `O2SWITCH_SSH_HOST_KEY`    | Ligne `known_hosts` vérifiée du serveur           |
 
 Le port SSH est fixé à `22`. Le workflow n’utilise pas `StrictHostKeyChecking=no` : la clé
 d’hôte doit être vérifiée puis enregistrée manuellement.
+
+Sur une Lune O2Switch, l’identifiant cPanel utilisé par l’API peut être différent de
+l’identifiant système préfixé par `sc`. Les variables SSH sont donc séparées des variables API
+et la cible doit rester strictement sous `O2SWITCH_HOME_PATH`.
 
 ## Déclenchement de production
 

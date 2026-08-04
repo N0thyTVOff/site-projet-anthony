@@ -22,6 +22,8 @@ jobs:
       CPANEL_SERVER: ${{ secrets.CPANEL_SERVER }}
       CPANEL_USERNAME: ${{ secrets.CPANEL_USERNAME }}
       CPANEL_API_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
+      O2SWITCH_SSH_USERNAME: ${{ secrets.O2SWITCH_SSH_USERNAME }}
+      O2SWITCH_HOME_PATH: ${{ secrets.O2SWITCH_HOME_PATH }}
       O2SWITCH_DEPLOY_PATH: ${{ secrets.O2SWITCH_DEPLOY_PATH }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,12 +41,22 @@ jobs:
           npm run audit:prod
       - name: Valider la cible de synchronisation
         run: |
-          case "$O2SWITCH_DEPLOY_PATH" in
-            "/home/$CPANEL_USERNAME/"*) ;;
-            *) echo "La cible doit rester dans le compte cPanel." >&2; exit 1 ;;
+          case "$O2SWITCH_HOME_PATH" in
+            /home/*) ;;
+            *) echo "La racine SSH doit être un compte sous /home." >&2; exit 1 ;;
+          esac
+          case "${O2SWITCH_HOME_PATH#/home/}" in
+            ""|*/*|*..*)
+              echo "Racine SSH trop large ou ambiguë." >&2
+              exit 1
+              ;;
           esac
           case "$O2SWITCH_DEPLOY_PATH" in
-            ""|/|/home|/home/|"/home/$CPANEL_USERNAME"|"/home/$CPANEL_USERNAME/"|*..*)
+            "$O2SWITCH_HOME_PATH/"*) ;;
+            *) echo "La cible doit rester dans le compte SSH isolé." >&2; exit 1 ;;
+          esac
+          case "$O2SWITCH_DEPLOY_PATH" in
+            ""|/|/home|/home/|"$O2SWITCH_HOME_PATH"|"$O2SWITCH_HOME_PATH/"|*..*)
               echo "Cible de déploiement trop large ou ambiguë." >&2
               exit 1
               ;;
@@ -73,7 +85,7 @@ jobs:
         run: |
           rsync --archive --compress --delete --timeout=60 \
             -e "ssh -p 22 -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
-            dist/ "$CPANEL_USERNAME@$CPANEL_SERVER:${O2SWITCH_DEPLOY_PATH%/}/"
+            dist/ "$O2SWITCH_SSH_USERNAME@$CPANEL_SERVER:${O2SWITCH_DEPLOY_PATH%/}/"
       - name: Retirer l’autorisation temporaire
         if: always() && steps.runner-ip.outputs.ipv4 != ''
         env:
