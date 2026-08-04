@@ -1,0 +1,10 @@
+RewriteEngine On
+
+# Conserver une seule origine publique, y compris pour la variante www.
+RewriteCond %{HTTP_HOST} !^aviani\.powernode\.fr$ [NC]
+RewriteRule ^ https://aviani.powernode.fr%{REQUEST_URI} [R=301,L,NE]
+
+# Compatible avec Apache direct et les proxys utilisés par l’hébergeur.
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteCond %{HTTPS} !on
+RewriteRule ^ https://aviani.powernode.fr%{REQUEST_URI} [R=301,L,NE]
