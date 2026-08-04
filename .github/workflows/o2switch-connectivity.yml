@@ -1,0 +1,104 @@
+name: Test de connexion O2Switch
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  connectivity:
+    name: Vérifier API, pare-feu et SSH
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    env:
+      CPANEL_SERVER: ${{ secrets.CPANEL_SERVER }}
+      CPANEL_USERNAME: ${{ secrets.CPANEL_USERNAME }}
+      CPANEL_API_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
+      O2SWITCH_SSH_USERNAME: ${{ secrets.O2SWITCH_SSH_USERNAME }}
+      O2SWITCH_HOME_PATH: ${{ secrets.O2SWITCH_HOME_PATH }}
+      SSH_PRIVATE_KEY: ${{ secrets.O2SWITCH_SSH_PRIVATE_KEY }}
+      SSH_HOST_KEY: ${{ secrets.O2SWITCH_SSH_HOST_KEY }}
+    steps:
+      - name: Vérifier la configuration
+        shell: bash
+        run: |
+          for variable in \
+            CPANEL_SERVER \
+            CPANEL_USERNAME \
+            CPANEL_API_TOKEN \
+            O2SWITCH_SSH_USERNAME \
+            O2SWITCH_HOME_PATH \
+            SSH_PRIVATE_KEY \
+            SSH_HOST_KEY
+          do
+            if [[ -z "${!variable}" ]]; then
+              echo "Secret manquant : $variable" >&2
+              exit 1
+            fi
+          done
+
+      - name: Déterminer l’adresse IP du runner
+        id: runner-ip
+        shell: bash
+        run: echo "ipv4=$(curl --fail --silent --show-error --max-time 15 https://api.ipify.org)" >> "$GITHUB_OUTPUT"
+
+      - name: Autoriser temporairement le runner
+        env:
+          RUNNER_IP: ${{ steps.runner-ip.outputs.ipv4 }}
+        shell: bash
+        run: |
+          response=$(curl --fail --silent --show-error --max-time 45 \
+            -H "Authorization: cpanel $CPANEL_USERNAME:$CPANEL_API_TOKEN" \
+            "https://$CPANEL_SERVER:2083/execute/SshWhitelist/add?address=$RUNNER_IP&port=22")
+          jq -e '.status == 1' <<< "$response" >/dev/null
+
+      - name: Installer les informations SSH vérifiées
+        shell: bash
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_HOST_KEY" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+
+      - name: Vérifier l’identité du compte Lune
+        shell: bash
+        run: |
+          identity=$(ssh \
+            -p 22 \
+            -i ~/.ssh/deploy_key \
+            -o BatchMode=yes \
+            -o ConnectTimeout=20 \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            "$O2SWITCH_SSH_USERNAME@$CPANEL_SERVER" \
+            'printf "%s|%s" "$USER" "$HOME"')
+
+          expected="$O2SWITCH_SSH_USERNAME|$O2SWITCH_HOME_PATH"
+          if [[ "$identity" != "$expected" ]]; then
+            echo "Le compte SSH ne correspond pas à la Lune attendue." >&2
+            exit 1
+          fi
+
+          echo "Connexion SSH et isolation de la Lune validées."
+
+      - name: Retirer l’autorisation temporaire
+        if: always() && steps.runner-ip.outputs.ipv4 != ''
+        env:
+          RUNNER_IP: ${{ steps.runner-ip.outputs.ipv4 }}
+        shell: bash
+        run: |
+          for direction in in out; do
+            curl --fail --silent --show-error --max-time 45 \
+              -H "Authorization: cpanel $CPANEL_USERNAME:$CPANEL_API_TOKEN" \
+              "https://$CPANEL_SERVER:2083/execute/SshWhitelist/remove?address=$RUNNER_IP&port=22&direction=$direction" >/dev/null
+          done
+
+      - name: Effacer les informations SSH du runner
+        if: always()
+        shell: bash
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/known_hosts
