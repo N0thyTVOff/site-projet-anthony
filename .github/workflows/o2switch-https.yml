@@ -68,6 +68,18 @@ jobs:
       - name: Demander un certificat AutoSSL
         shell: bash
         run: |
+          validate_uapi_response() {
+            local action="$1"
+            local response="$2"
+
+            if ! jq -e '.result.status == 1' <<< "$response" >/dev/null; then
+              echo "$action a échoué." >&2
+              jq -c '{errors: .result.errors, messages: .result.messages}' \
+                <<< "$response" >&2
+              exit 1
+            fi
+          }
+
           ssh_options=(
             -p 22
             -i ~/.ssh/deploy_key
@@ -80,12 +92,12 @@ jobs:
           enable_response=$(ssh "${ssh_options[@]}" \
             "$O2SWITCH_SSH_USERNAME@$CPANEL_SERVER" \
             "uapi --output=json SSL remove_autossl_excluded_domains domains='$SITE_DOMAIN,www.$SITE_DOMAIN'")
-          jq -e '.result.status == 1' <<< "$enable_response" >/dev/null
+          validate_uapi_response "L’activation AutoSSL" "$enable_response"
 
           start_response=$(ssh "${ssh_options[@]}" \
             "$O2SWITCH_SSH_USERNAME@$CPANEL_SERVER" \
             'uapi --output=json SSL start_autossl_check')
-          jq -e '.result.status == 1' <<< "$start_response" >/dev/null
+          validate_uapi_response "Le démarrage AutoSSL" "$start_response"
 
       - name: Attendre un certificat HTTPS reconnu
         shell: bash
