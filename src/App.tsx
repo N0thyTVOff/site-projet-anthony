@@ -1,9 +1,11 @@
-import { ProjectCard } from "./components/ProjectCard";
-import { getFeaturedProjects, projects } from "./content/projects";
+import { HomeProjects } from "./components/HomeProjects";
+import type { ProjectData } from "./project-api";
 
-const featuredProjects = getFeaturedProjects(projects);
-
-export function App() {
+export function App({
+  initialProjects,
+}: {
+  readonly initialProjects?: ProjectData | undefined;
+}) {
   return (
     <div className="site-shell">
       <a className="skip-link" href="#contenu">
@@ -103,20 +105,7 @@ export function App() {
               dès qu’ils peuvent être utiles.
             </p>
           </div>
-          <div className="project-grid">
-            {featuredProjects.map((project) => (
-              <ProjectCard key={project.name} project={project} />
-            ))}
-            <article className="project-card project-card--next">
-              <span className="project-index">02</span>
-              <h3>Le prochain projet</h3>
-              <p>
-                Encore en atelier. Il apparaîtra ici lorsqu’il sera assez solide pour être
-                partagé.
-              </p>
-              <span className="coming-soon">Bientôt</span>
-            </article>
-          </div>
+          <HomeProjects initialData={initialProjects} />
         </section>
 
         <section className="journal section" id="journal">

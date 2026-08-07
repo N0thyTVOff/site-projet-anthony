@@ -88,10 +88,15 @@ Renvoie une collection de résumés :
 actualisation GitHub entièrement réussie. `freshness` vaut `stale` lorsque le dernier instantané
 valide est servi pendant une indisponibilité ou une limitation temporaire.
 
+Les dépôts placés dans la liste éditoriale d’exclusion sont retirés de cette réponse, même s’ils
+restent publics sur GitHub.
+
 ## `GET /api/projects/:slug`
 
 Renvoie le même résumé pour un projet. Le slug est comparé sans tenir compte de la casse. Un
 projet absent produit un statut `404` et le code `PROJECT_NOT_FOUND`.
+Un projet exclu applique la même réponse afin de ne pas créer de différence observable entre un
+dépôt absent et un dépôt volontairement non présenté.
 
 ## Erreurs communes
 

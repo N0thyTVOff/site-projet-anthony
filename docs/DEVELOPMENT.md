@@ -27,6 +27,25 @@ anonyme de GitHub. Pour reproduire la production, utilisez un jeton finement gra
 limité à la lecture des métadonnées publiques, dans `GITHUB_API_TOKEN`. Ne placez jamais cette
 valeur dans un argument de commande, un fichier suivi ou une variable `VITE_*`.
 
+## Présentation des projets
+
+Les pages ne sont pas créées manuellement. La route `/projets/:slug` utilise le dépôt présent
+dans l’instantané GitHub et `/projets` construit automatiquement la liste, les langages et les
+filtres.
+
+Pour masquer volontairement un dépôt public, ajoutez son slug à `excludedProjectSlugs` dans
+`src/content/project-presentation.ts`. Pour conserver une ancienne URL après un renommage,
+ajoutez l’association dans `renamedProjectSlugs` :
+
+```ts
+export const renamedProjectSlugs = {
+  "ancien-nom": "nouveau-nom",
+};
+```
+
+La cible doit être un dépôt public éligible au moment de la requête ; sinon l’ancienne URL reste
+une `404`. Toute modification de ces règles doit recevoir un test de route correspondant.
+
 Le build produit deux sorties non versionnées :
 
 - `dist/` pour le client statique actuel ;

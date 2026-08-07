@@ -1,7 +1,7 @@
-import type { Project } from "../types/project";
+import type { ProjectSummary } from "../types/api";
 
 interface ProjectCardProps {
-  readonly project: Project;
+  readonly project: ProjectSummary;
 }
 
 export function ProjectCard({ project }: ProjectCardProps) {
@@ -18,8 +18,8 @@ export function ProjectCard({ project }: ProjectCardProps) {
           <li key={tag}>{tag}</li>
         ))}
       </ul>
-      <a href={project.url} target="_blank" rel="noreferrer">
-        Voir le projet <span aria-hidden="true">↗</span>
+      <a href={`/projets/${encodeURIComponent(project.slug)}`}>
+        Découvrir le projet <span aria-hidden="true">→</span>
       </a>
     </article>
   );

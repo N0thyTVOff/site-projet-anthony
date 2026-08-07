@@ -8,6 +8,10 @@
 Le blog personnel et portfolio d’Anthony Viani. Ce site présente mes projets numériques,
 mon intérêt pour l’intelligence artificielle et, bientôt, mes retours d’expérience.
 
+Le catalogue `/projets` et les pages `/projets/:slug` sont générés depuis les dépôts GitHub
+publics éligibles. Après expiration du cache serveur, un nouveau dépôt apparaît sans ajout de
+composant React ni redéploiement du site.
+
 ![Aperçu social du site](public/og.png)
 
 ## État du projet
@@ -19,7 +23,8 @@ jusqu’à la migration suivie séparément dans l’issue #24.
 Fonctionnalités disponibles :
 
 - présentation d’Anthony et de sa démarche ;
-- sélection de projets publics, dont [PrepaTrack](https://github.com/N0thyTVOff/PrepaTrack) ;
+- catalogue automatique des projets publics avec recherche, filtres et tri ;
+- page générique pour chaque dépôt GitHub éligible ;
 - liens vers GitHub et Twitch ;
 - mise en page responsive et respect de la réduction des animations ;
 - backend Node.js préparé avec rendu serveur et API interne ;
@@ -28,8 +33,7 @@ Fonctionnalités disponibles :
 Fonctionnalités prévues :
 
 - journal de bord autour des projets et de l’IA ;
-- nouvelles fiches de projets ;
-- captures du site une fois le premier domaine configuré.
+- enrichissement des fiches avec les releases et notes de version GitHub.
 
 ## Démarrage rapide
 
@@ -40,8 +44,8 @@ npm ci
 npm run dev
 ```
 
-Le serveur local indique l’URL à ouvrir. Aucune base de données, authentification ou API externe
-n’est nécessaire pour ces fondations. Le rendu serveur peut être testé avec :
+Le serveur local indique l’URL à ouvrir. Aucune base de données ni authentification n’est
+nécessaire. Le rendu dynamique interroge l’API publique GitHub et peut être testé avec :
 
 ```bash
 npm run build

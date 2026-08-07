@@ -3,6 +3,8 @@ import { readFile, stat } from "node:fs/promises";
 import type { IncomingMessage, RequestListener, ServerResponse } from "node:http";
 import { extname, isAbsolute, relative, resolve, sep } from "node:path";
 import type { RenderResult } from "../src/entry-server";
+import { projectPresentationPolicy } from "../src/content/project-presentation";
+import type { PageData } from "../src/types/page";
 import type {
   ApiErrorResponse,
   ApiSuccess,
@@ -12,12 +14,22 @@ import type {
 import type { ServerConfig } from "./config";
 import { GitHubServiceError } from "./github/errors";
 import { logger as defaultLogger, type Logger } from "./logger";
-import { findProject, type ProjectCatalog, type ProjectCatalogResult } from "./projects";
+import { isCatalogPath, isProjectPath, resolveProjectRoute } from "./project-routes";
+import {
+  findProject,
+  presentableProjects,
+  type ProjectCatalog,
+  type ProjectCatalogResult,
+} from "./projects";
 
 interface RequestHandlerOptions {
   readonly config: ServerConfig;
   readonly template: string;
-  readonly renderPage: (pathname: string) => RenderResult;
+  readonly renderPage: (
+    pathname: string,
+    pageData: PageData,
+    status: number,
+  ) => RenderResult;
   readonly projectCatalog: ProjectCatalog;
   readonly logger?: Logger;
 }
@@ -233,9 +245,22 @@ function requestMethodAllowed(method: string): boolean {
   return method === "GET" || method === "HEAD";
 }
 
+function serializePageData(pageData: PageData): string {
+  const json = JSON.stringify(pageData)
+    .replaceAll("<", "\\u003c")
+    .replaceAll(">", "\\u003e")
+    .replaceAll("&", "\\u0026")
+    .replaceAll("\u2028", "\\u2028")
+    .replaceAll("\u2029", "\\u2029");
+  return `<script id="page-data" type="application/json">${json}</script>`;
+}
+
 export function createRequestHandler(options: RequestHandlerOptions): RequestListener {
   if (!options.template.includes("<!--app-html-->")) {
     throw new Error("Le modèle HTML ne contient pas le point d’injection SSR.");
+  }
+  if (!options.template.includes("<!--page-data-->")) {
+    throw new Error("Le modèle HTML ne contient pas les données d’hydratation.");
   }
 
   const applicationLogger = options.logger ?? defaultLogger;
@@ -282,7 +307,10 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestLis
           sendJson<ApiSuccess<readonly ProjectSummary[]>>(
             response,
             200,
-            apiSuccess(catalog.projects, catalog),
+            apiSuccess(
+              presentableProjects(catalog.projects, projectPresentationPolicy),
+              catalog,
+            ),
             method,
           );
           return;
@@ -313,7 +341,12 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestLis
             method,
           );
           if (!catalog) return;
-          const project = slug ? findProject(slug, catalog.projects) : undefined;
+          const project = slug
+            ? findProject(
+                slug,
+                presentableProjects(catalog.projects, projectPresentationPolicy),
+              )
+            : undefined;
           if (!project) {
             sendApiError(
               response,
@@ -354,8 +387,44 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestLis
           return;
         }
 
-        const renderedPage = options.renderPage(pathname);
-        const html = options.template.replace("<!--app-html-->", renderedPage.html);
+        let pageData: PageData = { kind: "not-found" };
+        let pageStatus = 404;
+
+        if (isCatalogPath(pathname) || isProjectPath(pathname)) {
+          try {
+            const catalog = await options.projectCatalog.listProjects();
+            const resolution = resolveProjectRoute(
+              pathname,
+              catalog,
+              projectPresentationPolicy,
+            );
+            if (resolution.kind === "redirect") {
+              response.setHeader("Location", resolution.location);
+              response.setHeader("Cache-Control", "public, max-age=3600");
+              sendBody(response, resolution.status, "", method);
+              return;
+            }
+            pageData = resolution.pageData;
+            pageStatus = resolution.status;
+          } catch (error) {
+            if (!(error instanceof GitHubServiceError)) throw error;
+            pageData = {
+              kind: "unavailable",
+              ...(error.retryAfterSeconds
+                ? { retryAfterSeconds: error.retryAfterSeconds }
+                : {}),
+            };
+            pageStatus = 503;
+            if (error.retryAfterSeconds) {
+              response.setHeader("Retry-After", error.retryAfterSeconds.toString());
+            }
+          }
+        }
+
+        const renderedPage = options.renderPage(pathname, pageData, pageStatus);
+        const html = options.template
+          .replace("<!--app-html-->", renderedPage.html)
+          .replace("<!--page-data-->", serializePageData(pageData));
         response.setHeader("Content-Type", CONTENT_TYPES[".html"]);
         response.setHeader("Cache-Control", "no-cache");
         sendBody(response, renderedPage.status, html, method);

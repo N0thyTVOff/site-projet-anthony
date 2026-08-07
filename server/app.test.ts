@@ -12,7 +12,7 @@ import type { Logger } from "./logger";
 import type { ProjectCatalog } from "./projects";
 
 const template =
-  '<!doctype html><html lang="fr"><body><div id="root"><!--app-html--></div></body></html>';
+  '<!doctype html><html lang="fr"><body><div id="root"><!--app-html--></div><!--page-data--></body></html>';
 
 function listen(server: Server): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -99,13 +99,13 @@ describe("application server", () => {
         template,
         logger: testLogger,
         projectCatalog,
-        renderPage: (pathname) => {
+        renderPage: (pathname, _pageData, status) => {
           if (pathname === "/erreur") {
             throw new Error("message-secret-à-ne-pas-exposer");
           }
           return {
             html: `<main>Page ${pathname}</main>`,
-            status: pathname === "/absente" ? 404 : 200,
+            status,
           };
         },
       }),
@@ -190,7 +190,7 @@ describe("application server", () => {
     expect(publicFile.headers.get("cache-control")).toBe("public, max-age=3600");
 
     const hiddenFile = await fetch(`${origin}/.env`);
-    expect(hiddenFile.status).toBe(200);
+    expect(hiddenFile.status).toBe(404);
     expect(await hiddenFile.text()).toContain("Page /.env");
     expect(await (await fetch(`${origin}/.env`)).text()).not.toContain("not-public");
   });
@@ -200,10 +200,28 @@ describe("application server", () => {
     expect(page.status).toBe(200);
     expect(await page.text()).toContain("Page /projets/prepatrack");
     expect(page.headers.get("cache-control")).toBe("no-cache");
+    expect(await (await fetch(`${origin}/projets`)).text()).toContain('id="page-data"');
 
     const missingPage = await fetch(`${origin}/absente`);
     expect(missingPage.status).toBe(404);
     expect(await missingPage.text()).toContain("Page /absente");
+  });
+
+  it("applique les redirections permanentes et les vraies 404 projet", async () => {
+    const uppercase = await fetch(`${origin}/projets/PREPATRACK`, {
+      redirect: "manual",
+    });
+    expect(uppercase.status).toBe(308);
+    expect(uppercase.headers.get("location")).toBe("/projets/prepatrack");
+
+    const trailingSlash = await fetch(`${origin}/projets/prepatrack/`, {
+      redirect: "manual",
+    });
+    expect(trailingSlash.status).toBe(308);
+    expect(trailingSlash.headers.get("location")).toBe("/projets/prepatrack");
+
+    const missingProjectPage = await fetch(`${origin}/projets/inconnu`);
+    expect(missingProjectPage.status).toBe(404);
   });
 
   it("ne renvoie pas de corps pour une requête HEAD", async () => {
@@ -263,6 +281,88 @@ describe("application server", () => {
     }
   });
 
+  it("rend un état HTML indisponible avec le statut et le délai adaptés", async () => {
+    const unavailableCatalog: ProjectCatalog = {
+      listProjects: async () => {
+        throw new GitHubServiceError("rate_limited", "détail interne", 90);
+      },
+    };
+    const config: ServerConfig = {
+      host: "127.0.0.1",
+      port: 3000,
+      clientDirectory,
+      production: false,
+      github: {
+        owner: "N0thyTVOff",
+        cacheTtlMs: 300_000,
+        requestTimeoutMs: 10_000,
+      },
+    };
+    const unavailableServer = createServer(
+      createRequestHandler({
+        config,
+        template,
+        projectCatalog: unavailableCatalog,
+        logger: testLogger,
+        renderPage: (_pathname, pageData, status) => ({
+          html: `<main>${pageData.kind}</main>`,
+          status,
+        }),
+      }),
+    );
+    const unavailableOrigin = await listen(unavailableServer);
+    try {
+      const response = await fetch(`${unavailableOrigin}/projets`);
+      expect(response.status).toBe(503);
+      expect(response.headers.get("retry-after")).toBe("90");
+      expect(await response.text()).toContain("unavailable");
+    } finally {
+      await close(unavailableServer);
+    }
+  });
+
+  it("échappe les données hydratées avant leur insertion dans le HTML", async () => {
+    const unsafeCatalog: ProjectCatalog = {
+      listProjects: async () => ({
+        ...(await projectCatalog.listProjects()),
+        projects: [
+          {
+            ...(await projectCatalog.listProjects()).projects[0]!,
+            description: "</script><script>indésirable</script>",
+          },
+        ],
+      }),
+    };
+    const config: ServerConfig = {
+      host: "127.0.0.1",
+      port: 3000,
+      clientDirectory,
+      production: false,
+      github: {
+        owner: "N0thyTVOff",
+        cacheTtlMs: 300_000,
+        requestTimeoutMs: 10_000,
+      },
+    };
+    const safeServer = createServer(
+      createRequestHandler({
+        config,
+        template,
+        projectCatalog: unsafeCatalog,
+        logger: testLogger,
+        renderPage: (_pathname, _pageData, status) => ({ html: "", status }),
+      }),
+    );
+    const safeOrigin = await listen(safeServer);
+    try {
+      const body = await (await fetch(`${safeOrigin}/projets`)).text();
+      expect(body).not.toContain("</script><script>indésirable");
+      expect(body).toContain("\\u003c/script\\u003e");
+    } finally {
+      await close(safeServer);
+    }
+  });
+
   it("exige le point d’injection du rendu serveur", () => {
     const config: ServerConfig = {
       host: "127.0.0.1",
@@ -283,5 +383,27 @@ describe("application server", () => {
         renderPage: () => ({ html: "", status: 200 }),
       }),
     ).toThrow("point d’injection SSR");
+  });
+
+  it("exige le point d’injection des données hydratées", () => {
+    const config: ServerConfig = {
+      host: "127.0.0.1",
+      port: 3000,
+      clientDirectory,
+      production: false,
+      github: {
+        owner: "N0thyTVOff",
+        cacheTtlMs: 300_000,
+        requestTimeoutMs: 10_000,
+      },
+    };
+    expect(() =>
+      createRequestHandler({
+        config,
+        template: '<div id="root"><!--app-html--></div>',
+        projectCatalog,
+        renderPage: () => ({ html: "", status: 200 }),
+      }),
+    ).toThrow("données d’hydratation");
   });
 });

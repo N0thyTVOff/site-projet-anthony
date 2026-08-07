@@ -25,9 +25,13 @@ séparément dans l’issue #24, après validation de toutes les fonctionnalité
 1. Le serveur attribue un identifiant aléatoire à la requête.
 2. Les routes `/api/*` sont traitées avant les fichiers et les pages.
 3. Une ressource publique existante est servie depuis `dist/` avec une politique de cache adaptée.
-4. Une page est rendue par React dans le modèle HTML produit par Vite.
-5. Le navigateur hydrate le HTML existant ; le mode statique utilise toujours le rendu client.
-6. Une route inconnue conserve un vrai statut HTTP `404` lorsque le serveur Node.js est utilisé.
+4. Les routes `/`, `/projets` et `/projets/:slug` reçoivent l’instantané GitHub filtré avant le
+   rendu ; une route inconnue n’interroge pas GitHub.
+5. Une page est rendue par React dans le modèle HTML produit par Vite avec des données
+   d’hydratation échappées contre la fermeture prématurée du script JSON.
+6. Le navigateur hydrate le HTML existant ; sans données initiales, l’interface récupère l’API et
+   affiche un état de chargement, vide, périmé ou indisponible.
+7. Une route inconnue conserve un vrai statut HTTP `404` lorsque le serveur Node.js est utilisé.
 
 Les journaux enregistrent seulement l’événement, l’identifiant de requête, la méthode, le chemin
 sans paramètres de requête et le statut. Les en-têtes, corps, jetons et messages d’erreur internes
@@ -44,6 +48,8 @@ ne sont jamais journalisés.
 - `server/config.ts` centralise et valide la configuration d’exécution ;
 - `server/app.ts` traite l’API, les fichiers publics, le rendu et les erreurs ;
 - `server/projects.ts` définit le contrat interne du catalogue de projets ;
+- `server/project-routes.ts` résout le catalogue, les pages, les URLs canoniques et les anciens
+  noms de dépôt ;
 - `server/github/` isole HTTP, validation, normalisation, cache et synchronisation GitHub ;
 - `server/index.ts` démarre le serveur de production et gère son arrêt ;
 - `server-dist/` contient le bundle serveur généré et n’est jamais versionné.
@@ -80,6 +86,19 @@ Le cache est conservé en mémoire pendant la durée de vie du processus :
 
 La date `synchronizedAt` indique le dernier succès complet. Aucun quota, jeton, en-tête GitHub ou
 motif interne d’échec n’est exposé par l’API.
+
+## Catalogue et routes projet
+
+Le catalogue visible et l’API appliquent la même règle éditoriale définie dans
+`src/content/project-presentation.ts`. Un slug ajouté à `excludedProjectSlugs` disparaît de la
+liste et répond par une vraie `404`. `renamedProjectSlugs` associe un ancien slug à son nouveau
+nom ; si le nouveau dépôt existe encore dans l’instantané public, l’ancienne URL répond par une
+redirection permanente `308`.
+
+Les variations de casse et les barres finales sont également redirigées vers l’URL canonique
+`/projets/{slug-minuscule}`. Les dépôts privés, forkés, archivés ou désactivés sont déjà éliminés
+par la synchronisation et ne peuvent donc pas produire de page. Après les cinq minutes de cache
+par défaut, tout nouveau dépôt public éligible rejoint automatiquement le catalogue.
 
 ## Cache HTTP
 
