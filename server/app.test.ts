@@ -7,7 +7,9 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createRequestHandler } from "./app";
 import type { ServerConfig } from "./config";
+import { GitHubServiceError } from "./github/errors";
 import type { Logger } from "./logger";
+import type { ProjectCatalog } from "./projects";
 
 const template =
   '<!doctype html><html lang="fr"><body><div id="root"><!--app-html--></div></body></html>';
@@ -42,6 +44,34 @@ describe("application server", () => {
   const info = vi.fn();
   const error = vi.fn();
   const testLogger: Logger = { info, error };
+  const projectCatalog: ProjectCatalog = {
+    listProjects: async () => ({
+      projects: [
+        {
+          slug: "prepatrack",
+          name: "PrepaTrack",
+          description: "Un projet de test.",
+          status: "disponible",
+          tags: ["TypeScript"],
+          repositoryUrl: "https://github.com/N0thyTVOff/PrepaTrack",
+          featured: false,
+          homepageUrl: null,
+          primaryLanguage: "TypeScript",
+          languages: [{ name: "TypeScript", bytes: 100 }],
+          license: null,
+          starsCount: 1,
+          forksCount: 0,
+          openIssuesCount: 0,
+          defaultBranch: "main",
+          createdAt: "2026-08-01T00:00:00.000Z",
+          updatedAt: "2026-08-08T00:00:00.000Z",
+          pushedAt: "2026-08-08T00:00:00.000Z",
+        },
+      ],
+      synchronizedAt: "2026-08-08T00:00:00.000Z",
+      freshness: "fresh",
+    }),
+  };
 
   beforeAll(async () => {
     clientDirectory = await mkdtemp(join(tmpdir(), "anthony-site-"));
@@ -56,6 +86,11 @@ describe("application server", () => {
       port: 3000,
       clientDirectory,
       production: false,
+      github: {
+        owner: "N0thyTVOff",
+        cacheTtlMs: 300_000,
+        requestTimeoutMs: 10_000,
+      },
     };
 
     server = createServer(
@@ -63,6 +98,7 @@ describe("application server", () => {
         config,
         template,
         logger: testLogger,
+        projectCatalog,
         renderPage: (pathname) => {
           if (pathname === "/erreur") {
             throw new Error("message-secret-à-ne-pas-exposer");
@@ -102,6 +138,10 @@ describe("application server", () => {
     const listPayload = (await listResponse.json()) as { data: Array<{ slug: string }> };
     expect(listResponse.status).toBe(200);
     expect(listPayload.data[0]?.slug).toBe("prepatrack");
+    expect((await (await fetch(`${origin}/api/projects`)).json()).meta).toMatchObject({
+      synchronizedAt: "2026-08-08T00:00:00.000Z",
+      freshness: "fresh",
+    });
 
     const detailResponse = await fetch(`${origin}/api/projects/PREPATRACK`);
     const detailPayload = (await detailResponse.json()) as { data: { name: string } };
@@ -184,17 +224,62 @@ describe("application server", () => {
     );
   });
 
+  it("normalise une limitation du service GitHub", async () => {
+    const rateLimitedCatalog: ProjectCatalog = {
+      listProjects: async () => {
+        throw new GitHubServiceError("rate_limited", "détail interne", 120);
+      },
+    };
+    const config: ServerConfig = {
+      host: "127.0.0.1",
+      port: 3000,
+      clientDirectory,
+      production: false,
+      github: {
+        owner: "N0thyTVOff",
+        cacheTtlMs: 300_000,
+        requestTimeoutMs: 10_000,
+      },
+    };
+    const rateLimitedServer = createServer(
+      createRequestHandler({
+        config,
+        template,
+        projectCatalog: rateLimitedCatalog,
+        logger: testLogger,
+        renderPage: () => ({ html: "", status: 200 }),
+      }),
+    );
+    const rateLimitedOrigin = await listen(rateLimitedServer);
+    try {
+      const response = await fetch(`${rateLimitedOrigin}/api/projects`);
+      expect(response.status).toBe(503);
+      expect(response.headers.get("retry-after")).toBe("120");
+      await expect(response.json()).resolves.toMatchObject({
+        error: { code: "GITHUB_RATE_LIMITED" },
+      });
+    } finally {
+      await close(rateLimitedServer);
+    }
+  });
+
   it("exige le point d’injection du rendu serveur", () => {
     const config: ServerConfig = {
       host: "127.0.0.1",
       port: 3000,
       clientDirectory,
       production: false,
+      github: {
+        owner: "N0thyTVOff",
+        cacheTtlMs: 300_000,
+        requestTimeoutMs: 10_000,
+      },
     };
     expect(() =>
       createRequestHandler({
         config,
         template: "<html></html>",
+        projectCatalog,
         renderPage: () => ({ html: "", status: 200 }),
       }),
     ).toThrow("point d’injection SSR");

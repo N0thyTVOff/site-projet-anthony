@@ -20,15 +20,23 @@ npm start
 
 Le processus écoute par défaut sur `127.0.0.1:3000`. Sa configuration facultative est la suivante :
 
-| Variable         | Valeur par défaut | Rôle                                   |
-| ---------------- | ----------------- | -------------------------------------- |
-| `APP_HOST`       | `127.0.0.1`       | Interface réseau d’écoute              |
-| `APP_PORT`       | `3000`            | Port HTTP entre `1` et `65535`         |
-| `APP_CLIENT_DIR` | `dist`            | Répertoire absolu ou relatif du client |
+| Variable                   | Valeur par défaut | Rôle                                                 |
+| -------------------------- | ----------------- | ---------------------------------------------------- |
+| `APP_HOST`                 | `127.0.0.1`       | Interface réseau d’écoute                            |
+| `APP_PORT`                 | `3000`            | Port HTTP entre `1` et `65535`                       |
+| `APP_CLIENT_DIR`           | `dist`            | Répertoire absolu ou relatif du client               |
+| `GITHUB_OWNER`             | `N0thyTVOff`      | Compte dont les dépôts publics sont lus              |
+| `GITHUB_CACHE_TTL_SECONDS` | `300`             | Durée du cache, entre 30 et 3600 secondes            |
+| `GITHUB_API_TOKEN`         | aucune            | Jeton serveur en lecture seule, requis en production |
 
 Ces valeurs sont lues dans l’environnement du processus. `.env.example` sert uniquement de
 documentation et ne doit recevoir aucune valeur réelle. Une variable préfixée par `VITE_` est
 publique et ne doit jamais contenir de secret.
+
+`GITHUB_API_TOKEN` doit être un jeton personnel finement granulé, à durée limitée et avec la
+permission minimale de lecture des métadonnées des dépôts. Le service filtre malgré tout toute
+entrée privée, forkée ou archivée avant de construire sa réponse. La valeur réelle sera ajoutée à
+l’environnement O2Switch uniquement pendant la migration autorisée de l’issue #24.
 
 ## Construction
 

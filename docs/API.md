@@ -11,7 +11,7 @@ Les réponses réussies suivent cette forme :
 {
   "data": {},
   "meta": {
-    "generatedAt": "2026-08-07T12:00:00.000Z"
+    "generatedAt": "2026-08-08T12:00:00.000Z"
   }
 }
 ```
@@ -54,12 +54,39 @@ Renvoie une collection de résumés :
       "status": "disponible",
       "tags": ["TypeScript", "PWA"],
       "repositoryUrl": "https://github.com/N0thyTVOff/PrepaTrack",
-      "featured": true
+      "featured": false,
+      "homepageUrl": null,
+      "primaryLanguage": "TypeScript",
+      "languages": [
+        { "name": "TypeScript", "bytes": 900 },
+        { "name": "CSS", "bytes": 100 }
+      ],
+      "license": {
+        "key": "agpl-3.0",
+        "name": "GNU Affero General Public License v3.0",
+        "spdxId": "AGPL-3.0",
+        "url": "https://api.github.com/licenses/agpl-3.0"
+      },
+      "starsCount": 5,
+      "forksCount": 2,
+      "openIssuesCount": 3,
+      "defaultBranch": "main",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "updatedAt": "2026-08-08T10:00:00.000Z",
+      "pushedAt": "2026-08-08T09:00:00.000Z"
     }
   ],
-  "meta": { "generatedAt": "2026-08-07T12:00:00.000Z" }
+  "meta": {
+    "generatedAt": "2026-08-08T12:00:00.000Z",
+    "synchronizedAt": "2026-08-08T11:59:00.000Z",
+    "freshness": "fresh"
+  }
 }
 ```
+
+`generatedAt` correspond à la réponse du site. `synchronizedAt` correspond à la dernière
+actualisation GitHub entièrement réussie. `freshness` vaut `stale` lorsque le dernier instantané
+valide est servi pendant une indisponibilité ou une limitation temporaire.
 
 ## `GET /api/projects/:slug`
 
@@ -68,13 +95,21 @@ projet absent produit un statut `404` et le code `PROJECT_NOT_FOUND`.
 
 ## Erreurs communes
 
-| Statut | Code                   | Signification                         |
-| ------ | ---------------------- | ------------------------------------- |
-| `400`  | `INVALID_PROJECT_SLUG` | Nom de projet mal encodé              |
-| `404`  | `PROJECT_NOT_FOUND`    | Projet demandé introuvable            |
-| `404`  | `API_ROUTE_NOT_FOUND`  | Route API inconnue                    |
-| `405`  | `METHOD_NOT_ALLOWED`   | Méthode différente de `GET` ou `HEAD` |
-| `500`  | `INTERNAL_ERROR`       | Erreur interne masquée                |
+| Statut | Code                           | Signification                          |
+| ------ | ------------------------------ | -------------------------------------- |
+| `400`  | `INVALID_PROJECT_SLUG`         | Nom de projet mal encodé               |
+| `404`  | `PROJECT_NOT_FOUND`            | Projet demandé introuvable             |
+| `404`  | `API_ROUTE_NOT_FOUND`          | Route API inconnue                     |
+| `405`  | `METHOD_NOT_ALLOWED`           | Méthode différente de `GET` ou `HEAD`  |
+| `502`  | `GITHUB_INVALID_RESPONSE`      | Réponse GitHub impossible à valider    |
+| `503`  | `GITHUB_RATE_LIMITED`          | Actualisation temporairement limitée   |
+| `503`  | `GITHUB_UNAVAILABLE`           | API GitHub temporairement indisponible |
+| `503`  | `GITHUB_OWNER_NOT_FOUND`       | Source GitHub introuvable              |
+| `503`  | `GITHUB_AUTHENTICATION_FAILED` | Jeton serveur refusé                   |
+| `500`  | `INTERNAL_ERROR`               | Erreur interne masquée                 |
 
 L’identifiant de requête peut être communiqué au mainteneur pour retrouver l’événement
 correspondant sans publier de secret ni de contenu de requête.
+
+Une limitation sans instantané utilisable ajoute un en-tête HTTP `Retry-After`. Le quota restant,
+le jeton et les détails de la réponse GitHub ne sont jamais transmis.

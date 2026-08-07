@@ -43,7 +43,8 @@ ne sont jamais journalisés.
 - `src/main.tsx` hydrate le HTML serveur ou démarre le rendu client statique ;
 - `server/config.ts` centralise et valide la configuration d’exécution ;
 - `server/app.ts` traite l’API, les fichiers publics, le rendu et les erreurs ;
-- `server/projects.ts` adapte provisoirement le contenu local au contrat d’API ;
+- `server/projects.ts` définit le contrat interne du catalogue de projets ;
+- `server/github/` isole HTTP, validation, normalisation, cache et synchronisation GitHub ;
 - `server/index.ts` démarre le serveur de production et gère son arrêt ;
 - `server-dist/` contient le bundle serveur généré et n’est jamais versionné.
 
@@ -52,20 +53,41 @@ ne sont jamais journalisés.
 Les fondations exposent trois routes en lecture seule :
 
 - `GET /api/health` : état minimal du processus ;
-- `GET /api/projects` : collection normalisée issue du contenu local ;
-- `GET /api/projects/:slug` : projet local ou erreur normalisée `404`.
+- `GET /api/projects` : collection normalisée des dépôts GitHub publics éligibles ;
+- `GET /api/projects/:slug` : projet synchronisé ou erreur normalisée `404`.
 
-Le service GitHub, son cache et l’actualisation automatique seront ajoutés dans l’issue #17 sans
-modifier le contrat HTTP initial. Le détail des réponses se trouve dans [API.md](API.md).
+Le détail des réponses se trouve dans [API.md](API.md).
+
+## Synchronisation GitHub
+
+Le catalogue interroge `GET /users/{owner}/repos` avec `type=owner`, cent éléments par page,
+puis suit uniquement les liens de pagination qui restent sur l’origine officielle de l’API. Les
+dépôts sont rejetés avant exposition s’ils sont privés, forkés, archivés, désactivés, attribués à
+un autre propriétaire ou déclarés avec une visibilité différente de `public`.
+
+Chaque dépôt éligible est ensuite enrichi séquentiellement par son point de terminaison de
+langages. Les réponses sont validées champ par champ puis transformées vers le contrat public ;
+une valeur inattendue n’est jamais transmise telle quelle au navigateur.
+
+Le cache est conservé en mémoire pendant la durée de vie du processus :
+
+1. un instantané complet est valable cinq minutes par défaut ;
+2. après expiration, chaque ressource est revalidée avec `ETag` et `Last-Modified` ;
+3. une réponse `304` réutilise la donnée validée en cache ;
+4. le nouvel instantané ne remplace l’ancien qu’après une actualisation entièrement réussie ;
+5. une erreur réseau, `403`, `404`, `429` ou `5xx` conserve l’ancien instantané marqué `stale` ;
+6. `Retry-After` ou la remise à zéro du quota suspend les nouveaux appels pendant le délai demandé.
+
+La date `synchronizedAt` indique le dernier succès complet. Aucun quota, jeton, en-tête GitHub ou
+motif interne d’échec n’est exposé par l’API.
 
 ## Cache HTTP
 
 - les ressources Vite fingerprintées sous `/assets/` sont immuables pendant un an ;
 - les autres fichiers publics utilisent un cache d’une heure ;
 - les pages HTML sont revalidées à chaque visite ;
-- l’API et la santé utilisent `no-store` à ce stade.
-
-Le futur cache de données GitHub sera interne au serveur et indépendant de ces en-têtes.
+- l’API et la santé utilisent `no-store` ;
+- le cache de données GitHub reste interne au processus et indépendant du cache navigateur.
 
 ## Invariants
 

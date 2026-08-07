@@ -1,21 +1,13 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import { getProject, listProjects } from "./projects";
+import type { ProjectSummary } from "../src/types/api";
+import { findProject } from "./projects";
 
 describe("project API data", () => {
-  it("normalise le contenu local", () => {
-    expect(listProjects()).toEqual([
-      expect.objectContaining({
-        slug: "prepatrack",
-        name: "PrepaTrack",
-        repositoryUrl: "https://github.com/N0thyTVOff/PrepaTrack",
-      }),
-    ]);
-  });
-
   it("retrouve un projet sans tenir compte de la casse", () => {
-    expect(getProject("PREPATRACK")?.name).toBe("PrepaTrack");
-    expect(getProject("inconnu")).toBeUndefined();
+    const project = { slug: "prepatrack", name: "PrepaTrack" } as ProjectSummary;
+    expect(findProject("PREPATRACK", [project])?.name).toBe("PrepaTrack");
+    expect(findProject("inconnu", [project])).toBeUndefined();
   });
 });

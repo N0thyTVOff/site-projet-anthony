@@ -4,16 +4,19 @@ import { join } from "node:path";
 import { render } from "../src/entry-server";
 import { createRequestHandler } from "./app";
 import { loadServerConfig } from "./config";
+import { GitHubProjectCatalog } from "./github/service";
 import { logger } from "./logger";
 
 async function startServer(): Promise<void> {
   const config = loadServerConfig();
+  const projectCatalog = new GitHubProjectCatalog(config.github);
   const template = await readFile(join(config.clientDirectory, "index.html"), "utf8");
   const server = createServer(
     createRequestHandler({
       config,
       template,
       renderPage: render,
+      projectCatalog,
       logger,
     }),
   );

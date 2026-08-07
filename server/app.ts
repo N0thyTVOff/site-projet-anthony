@@ -10,13 +10,15 @@ import type {
   ProjectSummary,
 } from "../src/types/api";
 import type { ServerConfig } from "./config";
+import { GitHubServiceError } from "./github/errors";
 import { logger as defaultLogger, type Logger } from "./logger";
-import { getProject, listProjects } from "./projects";
+import { findProject, type ProjectCatalog, type ProjectCatalogResult } from "./projects";
 
 interface RequestHandlerOptions {
   readonly config: ServerConfig;
   readonly template: string;
   readonly renderPage: (pathname: string) => RenderResult;
+  readonly projectCatalog: ProjectCatalog;
   readonly logger?: Logger;
 }
 
@@ -141,11 +143,86 @@ async function serveStaticFile(
   }
 }
 
-function apiSuccess<T>(data: T): ApiSuccess<T> {
+function apiSuccess<T>(
+  data: T,
+  projectMetadata?: Pick<ProjectCatalogResult, "freshness" | "synchronizedAt">,
+): ApiSuccess<T> {
   return {
     data,
-    meta: { generatedAt: new Date().toISOString() },
+    meta: {
+      generatedAt: new Date().toISOString(),
+      ...(projectMetadata
+        ? {
+            synchronizedAt: projectMetadata.synchronizedAt,
+            freshness: projectMetadata.freshness,
+          }
+        : {}),
+    },
   };
+}
+
+function sendGitHubError(
+  response: ServerResponse,
+  error: GitHubServiceError,
+  requestId: string,
+  method: string,
+): void {
+  const mapping = {
+    invalid_response: {
+      status: 502,
+      code: "GITHUB_INVALID_RESPONSE",
+      message: "GitHub a renvoyé une réponse inexploitable.",
+    },
+    not_found: {
+      status: 503,
+      code: "GITHUB_OWNER_NOT_FOUND",
+      message: "La source GitHub est temporairement indisponible.",
+    },
+    rate_limited: {
+      status: 503,
+      code: "GITHUB_RATE_LIMITED",
+      message: "GitHub limite temporairement les actualisations.",
+    },
+    unauthorized: {
+      status: 503,
+      code: "GITHUB_AUTHENTICATION_FAILED",
+      message: "La synchronisation GitHub est temporairement indisponible.",
+    },
+    unavailable: {
+      status: 503,
+      code: "GITHUB_UNAVAILABLE",
+      message: "GitHub est temporairement indisponible.",
+    },
+  } as const;
+  const publicError = mapping[error.kind];
+  if (error.retryAfterSeconds) {
+    response.setHeader("Retry-After", error.retryAfterSeconds.toString());
+  }
+  sendApiError(
+    response,
+    publicError.status,
+    publicError.code,
+    publicError.message,
+    requestId,
+    method,
+  );
+}
+
+async function readProjectCatalog(
+  catalog: ProjectCatalog,
+  response: ServerResponse,
+  requestId: string,
+  method: string,
+): Promise<ProjectCatalogResult | undefined> {
+  try {
+    return await catalog.listProjects();
+  } catch (error) {
+    if (error instanceof GitHubServiceError) {
+      sendGitHubError(response, error, requestId, method);
+      return undefined;
+    }
+    throw error;
+  }
 }
 
 function parseRequestUrl(request: IncomingMessage): URL {
@@ -195,10 +272,17 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestLis
         }
 
         if (pathname === "/api/projects") {
+          const catalog = await readProjectCatalog(
+            options.projectCatalog,
+            response,
+            requestId,
+            method,
+          );
+          if (!catalog) return;
           sendJson<ApiSuccess<readonly ProjectSummary[]>>(
             response,
             200,
-            apiSuccess(listProjects()),
+            apiSuccess(catalog.projects, catalog),
             method,
           );
           return;
@@ -222,7 +306,14 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestLis
             return;
           }
 
-          const project = slug ? getProject(slug) : undefined;
+          const catalog = await readProjectCatalog(
+            options.projectCatalog,
+            response,
+            requestId,
+            method,
+          );
+          if (!catalog) return;
+          const project = slug ? findProject(slug, catalog.projects) : undefined;
           if (!project) {
             sendApiError(
               response,
@@ -235,7 +326,7 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestLis
             return;
           }
 
-          sendJson(response, 200, apiSuccess(project), method);
+          sendJson(response, 200, apiSuccess(project, catalog), method);
           return;
         }
 

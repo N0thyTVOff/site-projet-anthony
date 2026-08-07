@@ -21,7 +21,9 @@ Fonctionnalités disponibles :
 - présentation d’Anthony et de sa démarche ;
 - sélection de projets publics, dont [PrepaTrack](https://github.com/N0thyTVOff/PrepaTrack) ;
 - liens vers GitHub et Twitch ;
-- mise en page responsive et respect de la réduction des animations.
+- mise en page responsive et respect de la réduction des animations ;
+- backend Node.js préparé avec rendu serveur et API interne ;
+- découverte et normalisation des dépôts GitHub publics avec cache résilient.
 
 Fonctionnalités prévues :
 

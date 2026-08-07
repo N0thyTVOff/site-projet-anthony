@@ -22,6 +22,11 @@ L’adresse par défaut est `http://127.0.0.1:3000`. Les variables facultatives 
 dans `.env.example`. Node.js ne charge pas automatiquement ce fichier : définissez les valeurs
 nécessaires dans l’environnement du processus.
 
+La synchronisation des dépôts publics fonctionne sans jeton en développement, avec la limite
+anonyme de GitHub. Pour reproduire la production, utilisez un jeton finement granulé, expirant et
+limité à la lecture des métadonnées publiques, dans `GITHUB_API_TOKEN`. Ne placez jamais cette
+valeur dans un argument de commande, un fichier suivi ou une variable `VITE_*`.
+
 Le build produit deux sorties non versionnées :
 
 - `dist/` pour le client statique actuel ;

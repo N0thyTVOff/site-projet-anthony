@@ -11,6 +11,11 @@ describe("server configuration", () => {
       port: 3000,
       clientDirectory: resolve("C:/application", "dist"),
       production: false,
+      github: {
+        owner: "N0thyTVOff",
+        cacheTtlMs: 300_000,
+        requestTimeoutMs: 10_000,
+      },
     });
   });
 
@@ -21,6 +26,9 @@ describe("server configuration", () => {
           APP_HOST: " 0.0.0.0 ",
           APP_PORT: "8080",
           APP_CLIENT_DIR: "public-build",
+          GITHUB_OWNER: "N0thyTVOff",
+          GITHUB_API_TOKEN: "github-token-for-tests",
+          GITHUB_CACHE_TTL_SECONDS: "60",
           NODE_ENV: "production",
         },
         "C:/application",
@@ -30,6 +38,12 @@ describe("server configuration", () => {
       port: 8080,
       clientDirectory: resolve("C:/application", "public-build"),
       production: true,
+      github: {
+        owner: "N0thyTVOff",
+        token: "github-token-for-tests",
+        cacheTtlMs: 60_000,
+        requestTimeoutMs: 10_000,
+      },
     });
   });
 
@@ -41,6 +55,22 @@ describe("server configuration", () => {
     expect(() => loadServerConfig({ APP_HOST: "invalid host" })).toThrow("APP_HOST");
     expect(() => loadServerConfig({ APP_CLIENT_DIR: "dist\0secret" })).toThrow(
       "APP_CLIENT_DIR",
+    );
+  });
+
+  it.each(["29", "3601", "abc"])("refuse le cache GitHub invalide %s", (seconds) => {
+    expect(() => loadServerConfig({ GITHUB_CACHE_TTL_SECONDS: seconds })).toThrow(
+      "GITHUB_CACHE_TTL_SECONDS",
+    );
+  });
+
+  it("valide le propriétaire et le jeton GitHub", () => {
+    expect(() => loadServerConfig({ GITHUB_OWNER: "-invalid" })).toThrow("GITHUB_OWNER");
+    expect(() => loadServerConfig({ GITHUB_API_TOKEN: "invalid token" })).toThrow(
+      "GITHUB_API_TOKEN",
+    );
+    expect(() => loadServerConfig({ NODE_ENV: "production" })).toThrow(
+      "GITHUB_API_TOKEN est requis",
     );
   });
 });
