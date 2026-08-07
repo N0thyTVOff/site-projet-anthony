@@ -31,7 +31,7 @@ describe("server rendering", () => {
     );
     expect(result.status).toBe(200);
     expect(result.html).toContain("PrepaTrack");
-    expect(result.html).toContain("Voir le dépôt GitHub");
+    expect(result.html).toContain("Consulter le code sur GitHub");
   });
 
   it("rend une page 404", () => {

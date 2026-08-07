@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ApiSuccess, ProjectSummary } from "./types/api";
+import type { ProjectDetails } from "./types/project-details";
 
 export interface ProjectData {
   readonly projects: readonly ProjectSummary[];
@@ -8,7 +9,7 @@ export interface ProjectData {
 }
 
 export interface ProjectDetailData {
-  readonly project: ProjectSummary;
+  readonly project: ProjectDetails;
   readonly synchronizedAt: string;
   readonly freshness: "fresh" | "stale";
 }
@@ -37,7 +38,7 @@ function projectPayload(
   return value as unknown as ApiSuccess<readonly ProjectSummary[]>;
 }
 
-function projectDetailPayload(value: unknown): ApiSuccess<ProjectSummary> | undefined {
+function projectDetailPayload(value: unknown): ApiSuccess<ProjectDetails> | undefined {
   if (!isRecord(value) || !isRecord(value.data) || !isRecord(value.meta)) {
     return undefined;
   }
@@ -47,7 +48,7 @@ function projectDetailPayload(value: unknown): ApiSuccess<ProjectSummary> | unde
   ) {
     return undefined;
   }
-  return value as unknown as ApiSuccess<ProjectSummary>;
+  return value as unknown as ApiSuccess<ProjectDetails>;
 }
 
 function useRemoteResource<T>(

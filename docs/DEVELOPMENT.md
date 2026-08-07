@@ -46,6 +46,11 @@ export const renamedProjectSlugs = {
 La cible doit être un dépôt public éligible au moment de la requête ; sinon l’ancienne URL reste
 une `404`. Toute modification de ces règles doit recevoir un test de route correspondant.
 
+La fiche projet utilise `ProjectDetails`, défini dans `src/types/project-details.ts`. Ses données
+enrichies sont optionnelles : ne créez pas de tableau vide, de compteur fictif ou de texte de
+remplissage pour forcer l’apparition d’une section. Une vidéo doit toujours fournir une piste de
+sous-titres française et une image informative doit posséder un texte alternatif pertinent.
+
 Le build produit deux sorties non versionnées :
 
 - `dist/` pour le client statique actuel ;

@@ -24,6 +24,26 @@ export function LoadingProjects() {
   );
 }
 
+export function ProjectDetailSkeleton() {
+  return (
+    <div className="project-skeleton" role="status" aria-live="polite">
+      <span className="visually-hidden">Chargement de la fiche projet…</span>
+      <div className="skeleton-line skeleton-line--eyebrow" aria-hidden="true" />
+      <div className="skeleton-line skeleton-line--title" aria-hidden="true" />
+      <div className="skeleton-line skeleton-line--copy" aria-hidden="true" />
+      <div className="skeleton-actions" aria-hidden="true">
+        <div className="skeleton-button" />
+        <div className="skeleton-button" />
+      </div>
+      <div className="skeleton-panels" aria-hidden="true">
+        <div />
+        <div />
+        <div />
+      </div>
+    </div>
+  );
+}
+
 export function ProjectsUnavailable({ retry }: { readonly retry: () => void }) {
   return (
     <div className="catalog-state" role="alert">

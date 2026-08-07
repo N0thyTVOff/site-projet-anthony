@@ -54,6 +54,23 @@ ne sont jamais journalisés.
 - `server/index.ts` démarre le serveur de production et gère son arrêt ;
 - `server-dist/` contient le bundle serveur généré et n’est jamais versionné.
 
+## Modèle de la fiche projet
+
+`ProjectSummary` reste le socle minimal produit par la synchronisation GitHub. Il suffit à rendre
+une fiche exploitable avec le nom, la description, les sujets, les langages, les compteurs,
+l’activité, la licence et les liens GitHub.
+
+`ProjectDetails` étend ce socle avec des sections strictement optionnelles : présentation
+éditoriale, fonctionnalités, images ou vidéos sous-titrées, dernière version, installation,
+compatibilité, contributeurs, feuille de route, problèmes connus et projets liés. Le composant
+`ProjectDetail` n’affiche une section que lorsqu’elle contient une donnée utilisable. Ce découpage
+permet à l’issue #20 d’ajouter les releases et à l’issue #21 d’ajouter le contenu éditorial sans
+créer un composant différent par dépôt.
+
+Les liens externes annoncent l’ouverture d’un nouvel onglet, les vidéos exigent une piste de
+sous-titres et le squelette de chargement désactive son animation lorsque la réduction des
+mouvements est demandée.
+
 ## API interne
 
 Les fondations exposent trois routes en lecture seule :

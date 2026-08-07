@@ -76,12 +76,11 @@ describe("SiteRouter", () => {
       />,
     );
     expect(screen.getByRole("heading", { name: "PrepaTrack" })).toBeVisible();
-    expect(screen.getByRole("link", { name: /Voir le dépôt GitHub/i })).toHaveAttribute(
-      "href",
-      "https://github.com/N0thyTVOff/PrepaTrack",
-    );
+    expect(
+      screen.getByRole("link", { name: /Consulter le code sur GitHub/i }),
+    ).toHaveAttribute("href", "https://github.com/N0thyTVOff/PrepaTrack");
     expect(screen.getByText("AGPL-3.0")).toBeVisible();
-    expect(screen.getByText("TypeScript")).toBeVisible();
+    expect(screen.getAllByText("TypeScript")).toHaveLength(2);
   });
 
   it("signale les données périmées et un catalogue vide", () => {

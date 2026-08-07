@@ -1,4 +1,5 @@
 import type { ProjectSummary } from "./api";
+import type { ProjectDetails } from "./project-details";
 
 export interface CatalogPageData {
   readonly kind: "catalog";
@@ -16,7 +17,7 @@ export interface HomePageData {
 
 export interface ProjectPageData {
   readonly kind: "project";
-  readonly project: ProjectSummary;
+  readonly project: ProjectDetails;
   readonly synchronizedAt: string;
   readonly freshness: "fresh" | "stale";
 }

@@ -24,7 +24,8 @@ Fonctionnalités disponibles :
 
 - présentation d’Anthony et de sa démarche ;
 - catalogue automatique des projets publics avec recherche, filtres et tri ;
-- page générique pour chaque dépôt GitHub éligible ;
+- fiche détaillée responsive pour chaque dépôt GitHub éligible, avec technologies, activité,
+  ressources et sections enrichies lorsqu’elles sont disponibles ;
 - liens vers GitHub et Twitch ;
 - mise en page responsive et respect de la réduction des animations ;
 - backend Node.js préparé avec rendu serveur et API interne ;
