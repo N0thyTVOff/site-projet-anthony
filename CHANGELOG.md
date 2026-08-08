@@ -5,6 +5,13 @@ Toutes les modifications notables seront documentées dans ce fichier par Releas
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les versions suivent
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.1.3](https://github.com/N0thyTVOff/site-projet-anthony/compare/v0.1.2...v0.1.3) (2026-08-08)
+
+
+### Corrections
+
+* publier les projets sans backend actif ([#37](https://github.com/N0thyTVOff/site-projet-anthony/issues/37)) ([f9b5532](https://github.com/N0thyTVOff/site-projet-anthony/commit/f9b553238b8e439388b0b3916c48348fbb2c951e))
+
 ## [0.1.2](https://github.com/N0thyTVOff/site-projet-anthony/compare/v0.1.1...v0.1.2) (2026-08-08)
 
 
