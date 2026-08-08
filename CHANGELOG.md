@@ -5,6 +5,13 @@ Toutes les modifications notables seront documentées dans ce fichier par Releas
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les versions suivent
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.1.4](https://github.com/N0thyTVOff/site-projet-anthony/compare/v0.1.3...v0.1.4) (2026-08-08)
+
+
+### Fonctionnalités
+
+* refondre le portfolio en parcours cartographique ([#39](https://github.com/N0thyTVOff/site-projet-anthony/issues/39)) ([06a6ea5](https://github.com/N0thyTVOff/site-projet-anthony/commit/06a6ea5f14681a69ae2f5d023dea2675161c1a84))
+
 ## [0.1.3](https://github.com/N0thyTVOff/site-projet-anthony/compare/v0.1.2...v0.1.3) (2026-08-08)
 
 
