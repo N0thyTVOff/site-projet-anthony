@@ -128,8 +128,12 @@ export function ProjectCatalog({ initialData }: ProjectCatalogProps) {
             </div>
           ) : (
             <div className="project-grid project-grid--catalog">
-              {visibleProjects.map((project) => (
-                <ProjectCard key={project.slug} project={project} />
+              {visibleProjects.map((project, index) => (
+                <ProjectCard
+                  key={project.slug}
+                  project={project}
+                  controlNumber={index + 1}
+                />
               ))}
             </div>
           )}

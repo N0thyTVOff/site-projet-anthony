@@ -28,9 +28,7 @@ describe("SiteRouter", () => {
     render(
       <SiteRouter pathname="/" pageData={{ kind: "home", projects, ...metadata }} />,
     );
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Des idées brutes",
-    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Anthony Viani");
     expect(screen.getByRole("heading", { name: "Outil Python" })).toBeVisible();
     expect(
       screen.getByRole("link", { name: /Explorer tout le catalogue/i }),

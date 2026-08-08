@@ -14,9 +14,7 @@ describe("App", () => {
         }}
       />,
     );
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Des idées brutes",
-    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Anthony Viani");
     expect(screen.getByRole("heading", { name: "PrepaTrack" })).toBeVisible();
     expect(screen.getByRole("link", { name: /Découvrir le projet/i })).toHaveAttribute(
       "href",

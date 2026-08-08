@@ -1,16 +1,18 @@
+import { CompassMark, ExternalIcon } from "./Icons";
+
 export function ProjectSiteHeader() {
   return (
     <header className="site-header">
       <a className="brand" href="/" aria-label="Accueil — Anthony Viani">
-        <span>AV</span>
-        Anthony Viani
+        <CompassMark className="brand__mark" />
+        <span className="brand__name">Anthony Viani</span>
       </a>
       <nav aria-label="Navigation principale">
         <a href="/">Accueil</a>
         <a href="/projets">Projets</a>
       </nav>
       <a className="header-link" href="https://github.com/N0thyTVOff">
-        GitHub <span aria-hidden="true">↗</span>
+        GitHub <ExternalIcon />
       </a>
     </header>
   );
@@ -20,8 +22,8 @@ export function ProjectSiteFooter() {
   return (
     <footer>
       <div>
-        <p className="eyebrow">Anthony Viani</p>
         <h2>Des projets construits avec curiosité.</h2>
+        <p>Chaque dépôt public marque une nouvelle étape du parcours.</p>
       </div>
       <div className="footer-links">
         <a href="/projets">Tous les projets</a>

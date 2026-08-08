@@ -7,6 +7,7 @@ import type {
   ProjectRelease,
 } from "../types/project-details";
 import { ProjectDetailSkeleton, ProjectsUnavailable, StaleNotice } from "./ProjectStates";
+import { ExternalIcon } from "./Icons";
 
 function formatDate(value: string): string {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -42,7 +43,7 @@ function ExternalLink({
 }) {
   return (
     <a className={className} href={href} rel="noreferrer" target="_blank">
-      {children} <span aria-hidden="true">↗</span>
+      {children} <ExternalIcon className="external-icon" />
       <span className="visually-hidden"> (nouvel onglet)</span>
     </a>
   );

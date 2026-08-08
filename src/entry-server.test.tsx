@@ -15,7 +15,7 @@ describe("server rendering", () => {
       200,
     );
     expect(result.status).toBe(200);
-    expect(result.html).toContain("Des idées brutes");
+    expect(result.html).toContain("Anthony Viani");
   });
 
   it("rend une page projet en HTML", () => {

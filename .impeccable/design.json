@@ -1,0 +1,417 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-08T23:56:34.8697968+02:00",
+  "title": "Design System: Anthony Viani — Carte des trajectoires",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Encre charbon",
+        "canonical": "#28221c",
+        "tonalRamp": [
+          "oklch(15% 0.018 65)",
+          "oklch(26% 0.018 65)",
+          "oklch(38% 0.018 65)",
+          "oklch(50% 0.018 65)",
+          "oklch(62% 0.018 65)",
+          "oklch(74% 0.018 65)",
+          "oklch(86% 0.018 65)",
+          "oklch(95% 0.018 65)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Encre atténuée",
+        "canonical": "#625b50",
+        "tonalRamp": [
+          "oklch(15% 0.018 75)",
+          "oklch(26% 0.018 75)",
+          "oklch(38% 0.018 75)",
+          "oklch(50% 0.018 75)",
+          "oklch(62% 0.018 75)",
+          "oklch(74% 0.018 75)",
+          "oklch(86% 0.018 75)",
+          "oklch(95% 0.018 75)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papier ivoire",
+        "canonical": "#f5f1e4",
+        "tonalRamp": [
+          "oklch(15% 0.025 95)",
+          "oklch(26% 0.025 95)",
+          "oklch(38% 0.025 95)",
+          "oklch(50% 0.025 95)",
+          "oklch(62% 0.025 95)",
+          "oklch(74% 0.025 95)",
+          "oklch(86% 0.025 95)",
+          "oklch(95% 0.025 95)"
+        ]
+      },
+      "paper-strong": {
+        "role": "neutral",
+        "displayName": "Papier blanc chaud",
+        "canonical": "#fffdf5",
+        "tonalRamp": [
+          "oklch(15% 0.015 95)",
+          "oklch(26% 0.015 95)",
+          "oklch(38% 0.015 95)",
+          "oklch(50% 0.015 95)",
+          "oklch(62% 0.015 95)",
+          "oklch(74% 0.015 95)",
+          "oklch(86% 0.015 95)",
+          "oklch(95% 0.015 95)"
+        ]
+      },
+      "paper-muted": {
+        "role": "neutral",
+        "displayName": "Papier vieilli",
+        "canonical": "#e9e3d2",
+        "tonalRamp": [
+          "oklch(15% 0.028 90)",
+          "oklch(26% 0.028 90)",
+          "oklch(38% 0.028 90)",
+          "oklch(50% 0.028 90)",
+          "oklch(62% 0.028 90)",
+          "oklch(74% 0.028 90)",
+          "oklch(86% 0.028 90)",
+          "oklch(95% 0.028 90)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Trait brun translucide",
+        "canonical": "rgba(69, 52, 37, 0.32)",
+        "tonalRamp": [
+          "oklch(15% 0.04 65 / 0.32)",
+          "oklch(26% 0.04 65 / 0.32)",
+          "oklch(38% 0.04 65 / 0.32)",
+          "oklch(50% 0.04 65 / 0.32)",
+          "oklch(62% 0.04 65 / 0.32)",
+          "oklch(74% 0.04 65 / 0.32)",
+          "oklch(86% 0.04 65 / 0.32)",
+          "oklch(95% 0.04 65 / 0.32)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Trait brun soutenu",
+        "canonical": "rgba(69, 52, 37, 0.62)",
+        "tonalRamp": [
+          "oklch(15% 0.04 65 / 0.62)",
+          "oklch(26% 0.04 65 / 0.62)",
+          "oklch(38% 0.04 65 / 0.62)",
+          "oklch(50% 0.04 65 / 0.62)",
+          "oklch(62% 0.04 65 / 0.62)",
+          "oklch(74% 0.04 65 / 0.62)",
+          "oklch(86% 0.04 65 / 0.62)",
+          "oklch(95% 0.04 65 / 0.62)"
+        ]
+      },
+      "route-purple": {
+        "role": "primary",
+        "displayName": "Violet de parcours",
+        "canonical": "#67248f",
+        "tonalRamp": [
+          "oklch(15% 0.14 315)",
+          "oklch(26% 0.14 315)",
+          "oklch(38% 0.14 315)",
+          "oklch(50% 0.14 315)",
+          "oklch(62% 0.14 315)",
+          "oklch(74% 0.14 315)",
+          "oklch(86% 0.14 315)",
+          "oklch(95% 0.14 315)"
+        ]
+      },
+      "route-purple-deep": {
+        "role": "primary",
+        "displayName": "Violet d’orientation profond",
+        "canonical": "#45155f",
+        "tonalRamp": [
+          "oklch(15% 0.11 315)",
+          "oklch(26% 0.11 315)",
+          "oklch(38% 0.11 315)",
+          "oklch(50% 0.11 315)",
+          "oklch(62% 0.11 315)",
+          "oklch(74% 0.11 315)",
+          "oklch(86% 0.11 315)",
+          "oklch(95% 0.11 315)"
+        ]
+      },
+      "route-purple-soft": {
+        "role": "primary",
+        "displayName": "Violet lavé",
+        "canonical": "#e7d8ee",
+        "tonalRamp": [
+          "oklch(15% 0.04 315)",
+          "oklch(26% 0.04 315)",
+          "oklch(38% 0.04 315)",
+          "oklch(50% 0.04 315)",
+          "oklch(62% 0.04 315)",
+          "oklch(74% 0.04 315)",
+          "oklch(86% 0.04 315)",
+          "oklch(95% 0.04 315)"
+        ]
+      },
+      "terrain-olive": {
+        "role": "secondary",
+        "displayName": "Olive topographique",
+        "canonical": "#718557",
+        "tonalRamp": [
+          "oklch(15% 0.07 125)",
+          "oklch(26% 0.07 125)",
+          "oklch(38% 0.07 125)",
+          "oklch(50% 0.07 125)",
+          "oklch(62% 0.07 125)",
+          "oklch(74% 0.07 125)",
+          "oklch(86% 0.07 125)",
+          "oklch(95% 0.07 125)"
+        ]
+      },
+      "terrain-ochre": {
+        "role": "secondary",
+        "displayName": "Ocre de relief",
+        "canonical": "#d9ad38",
+        "tonalRamp": [
+          "oklch(15% 0.13 85)",
+          "oklch(26% 0.13 85)",
+          "oklch(38% 0.13 85)",
+          "oklch(50% 0.13 85)",
+          "oklch(62% 0.13 85)",
+          "oklch(74% 0.13 85)",
+          "oklch(86% 0.13 85)",
+          "oklch(95% 0.13 85)"
+        ]
+      },
+      "terrain-blue": {
+        "role": "tertiary",
+        "displayName": "Bleu hydrographique",
+        "canonical": "#4d8fa9",
+        "tonalRamp": [
+          "oklch(15% 0.08 225)",
+          "oklch(26% 0.08 225)",
+          "oklch(38% 0.08 225)",
+          "oklch(50% 0.08 225)",
+          "oklch(62% 0.08 225)",
+          "oklch(74% 0.08 225)",
+          "oklch(86% 0.08 225)",
+          "oklch(95% 0.08 225)"
+        ]
+      },
+      "terrain-brown": {
+        "role": "tertiary",
+        "displayName": "Brun de courbe",
+        "canonical": "#8b5e34",
+        "tonalRamp": [
+          "oklch(15% 0.08 65)",
+          "oklch(26% 0.08 65)",
+          "oklch(38% 0.08 65)",
+          "oklch(50% 0.08 65)",
+          "oklch(62% 0.08 65)",
+          "oklch(74% 0.08 65)",
+          "oklch(86% 0.08 65)",
+          "oklch(95% 0.08 65)"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Rouge de signal",
+        "canonical": "#8d2f2f",
+        "tonalRamp": [
+          "oklch(15% 0.13 25)",
+          "oklch(26% 0.13 25)",
+          "oklch(38% 0.13 25)",
+          "oklch(50% 0.13 25)",
+          "oklch(62% 0.13 25)",
+          "oklch(74% 0.13 25)",
+          "oklch(86% 0.13 25)",
+          "oklch(95% 0.13 25)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Nom d’Anthony et titres de page à impact maximal."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Jalons majeurs du parcours et titres de section."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Noms de projet, fonctionnalités et sous-sections."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Explications, descriptions et contenus longs."
+      },
+      "label": {
+        "displayName": "Legend Label",
+        "purpose": "Navigation, contrôles, statuts, tags et métadonnées."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hero-legibility",
+        "value": "0 0 16px var(--paper-strong), 0 0 28px var(--paper-strong)",
+        "purpose": "Halo de texte réservé au nom dans le héros sur le fond cartographique."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-fast",
+        "value": "180ms ease-out",
+        "purpose": "Changements de couleur des actions et fonds de lignes."
+      },
+      {
+        "name": "route-reveal",
+        "value": "1.65s cubic-bezier(0.16, 1, 0.3, 1) 0.12s",
+        "purpose": "Révélation initiale du tracé violet du héros."
+      },
+      {
+        "name": "loading-spin",
+        "value": "0.9s linear infinite",
+        "purpose": "Rotation de l’indicateur de chargement circulaire."
+      },
+      {
+        "name": "skeleton-pulse",
+        "value": "1.4s ease-in-out infinite alternate",
+        "purpose": "Pulsation douce des états squelettes."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms 1 iteration",
+        "purpose": "Neutralisation globale des animations lorsque la préférence système le demande."
+      }
+    ],
+    "breakpoints": [
+      { "name": "wide-content", "value": "1050px" },
+      { "name": "stacked-layout", "value": "860px" },
+      { "name": "compact-mobile", "value": "560px" },
+      { "name": "minimum-supported", "value": "320px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Action de parcours",
+      "kind": "button",
+      "refersTo": "course-action",
+      "description": "Action héro signature, intégrée comme prochain segment du tracé.",
+      "html": "<a class=\"ds-course-action\" href=\"#\"><span class=\"ds-course-action__control\" aria-hidden=\"true\"></span><span>Découvrir mes projets</span><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M5 12h13M13 6l6 6-6 6\"/></svg></a>",
+      "css": ".ds-course-action{position:relative;min-height:3.6rem;display:inline-flex;align-items:center;gap:.8rem;margin-left:2.4rem;padding:0 1.5rem 0 1rem;color:var(--purple-deep);background:rgba(255,253,245,.72);border:3px solid var(--purple);border-right:0;font-family:var(--display);font-size:1.15rem;font-weight:600;letter-spacing:.02em;text-decoration:none;text-transform:uppercase;transition:color 180ms ease-out}.ds-course-action::before{position:absolute;top:calc(50% - 1.5px);left:-2.5rem;width:2.5rem;content:\"\";border-top:3px solid var(--purple)}.ds-course-action::after{position:absolute;top:0;right:-1.3rem;width:2.35rem;height:2.35rem;content:\"\";background:rgba(255,253,245,.72);border-top:3px solid var(--purple);border-right:3px solid var(--purple);transform:rotate(45deg)}.ds-course-action__control{width:1.15rem;height:1.15rem;border:3px solid currentColor;border-radius:50%}.ds-course-action svg{display:none}.ds-course-action:hover{color:var(--purple)}.ds-course-action:focus-visible{color:var(--purple);outline:3px solid var(--purple);outline-offset:4px}"
+    },
+    {
+      "name": "Bouton principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Action franche pour les écrans internes et les recours.",
+      "html": "<button class=\"ds-button-primary\" type=\"button\">Explorer le projet</button>",
+      "css": ".ds-button-primary{min-height:50px;display:inline-flex;align-items:center;justify-content:center;padding:0 1.2rem;color:var(--paper-strong);background:var(--purple);border:1px solid var(--purple);border-radius:0;font-family:var(--display);font-size:1rem;font-weight:600;letter-spacing:.035em;text-transform:uppercase;cursor:pointer;transition:background 180ms ease-out}.ds-button-primary:hover,.ds-button-primary:active{background:var(--purple-deep)}.ds-button-primary:focus-visible{background:var(--purple-deep);outline:3px solid var(--purple);outline-offset:4px}"
+    },
+    {
+      "name": "Bouton contour",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Action secondaire carrée qui reste sur le plan du papier.",
+      "html": "<button class=\"ds-button-outline\" type=\"button\">Réessayer</button>",
+      "css": ".ds-button-outline{min-height:50px;display:inline-flex;align-items:center;justify-content:center;padding:0 1.2rem;color:var(--ink);background:transparent;border:1px solid var(--purple);border-radius:0;font-family:var(--display);font-size:1rem;font-weight:600;letter-spacing:.035em;text-transform:uppercase;cursor:pointer;transition:color 180ms ease-out,background 180ms ease-out}.ds-button-outline:hover,.ds-button-outline:active{color:var(--paper-strong);background:var(--purple-deep)}.ds-button-outline:focus-visible{color:var(--paper-strong);background:var(--purple-deep);outline:3px solid var(--purple);outline-offset:4px}"
+    },
+    {
+      "name": "Lien de navigation",
+      "kind": "nav",
+      "description": "Lien condensé de l’en-tête, sans conteneur décoratif.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Navigation principale\"><a href=\"#\">À propos</a><a href=\"#\">Projets</a><a href=\"#\">Journal</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:clamp(1.2rem,4vw,3rem)}.ds-nav a{color:var(--ink);font-family:var(--display);font-size:1rem;font-weight:600;letter-spacing:.04em;text-decoration:none;text-transform:uppercase;text-decoration-thickness:1px;text-underline-offset:.3em}.ds-nav a:hover,.ds-nav a:focus-visible{color:var(--purple);text-decoration:underline}.ds-nav a:focus-visible{outline:3px solid var(--purple);outline-offset:4px}"
+    },
+    {
+      "name": "Tag technique",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Métadonnée compacte imprimée comme une petite légende.",
+      "html": "<span class=\"ds-tag\">TypeScript</span>",
+      "css": ".ds-tag{display:inline-flex;padding:.35rem .55rem;color:var(--muted);background:rgba(255,253,245,.68);border:1px solid var(--line-strong);border-radius:0;font-family:var(--display);font-size:.78rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase}"
+    },
+    {
+      "name": "Champ de catalogue",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Champ carré et lisible pour rechercher les projets publics.",
+      "html": "<label class=\"ds-field\"><span>Rechercher</span><input type=\"search\" placeholder=\"Nom, description ou technologie\"></label>",
+      "css": ".ds-field{display:grid;gap:.45rem;padding:1rem;color:var(--purple-deep);background:rgba(255,253,245,.9);font-family:var(--display);font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}.ds-field input{min-width:0;min-height:48px;padding:0 .8rem;color:var(--ink);background:var(--paper-strong);border:1px solid var(--line-strong);border-radius:0;font-family:\"Source Sans 3\",sans-serif;font-size:.95rem;letter-spacing:normal;text-transform:none}.ds-field input::placeholder{color:#756d60}.ds-field input:focus-visible{outline:3px solid var(--purple);outline-offset:4px}"
+    },
+    {
+      "name": "Ligne projet",
+      "kind": "card",
+      "description": "Conteneur éditorial horizontal qui présente un projet comme une étape du parcours.",
+      "html": "<article class=\"ds-project-row\"><span class=\"ds-project-row__control\" aria-hidden=\"true\">02</span><div><span class=\"ds-project-row__status\">Actif</span><h3>Projet public</h3></div><p>Une réalisation concrète, documentée et perfectible.</p><a href=\"#\">Découvrir →</a></article>",
+      "css": ".ds-project-row{display:grid;grid-template-columns:auto minmax(10rem,.8fr) minmax(16rem,1.4fr) auto;align-items:center;gap:1.5rem;padding:1.35rem 0;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);transition:background 180ms ease-out}.ds-project-row:hover,.ds-project-row:focus-within{background:rgba(231,216,238,.42)}.ds-project-row__control{width:2.7rem;height:2.7rem;display:grid;place-items:center;color:var(--purple);background:var(--paper-strong);border:3px solid var(--purple);border-radius:50%;font-family:var(--display);font-weight:700}.ds-project-row__status{color:var(--muted);font-family:var(--display);font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}.ds-project-row h3{margin:.25rem 0 0;font-family:var(--display);font-size:2rem;line-height:1}.ds-project-row p{margin:0;color:var(--muted);line-height:1.55}.ds-project-row a{color:var(--purple-deep);font-weight:700;text-decoration:none}.ds-project-row a:hover{text-decoration:underline;text-underline-offset:.25em}.ds-project-row a:focus-visible{outline:3px solid var(--purple);outline-offset:4px}@media(max-width:560px){.ds-project-row{grid-template-columns:1fr}.ds-project-row__control{margin-bottom:.25rem}}"
+    },
+    {
+      "name": "Contrôle numéroté",
+      "kind": "custom",
+      "refersTo": "control-number",
+      "description": "Repère circulaire qui ordonne les étapes 01 à 04.",
+      "html": "<span class=\"ds-control-number\" aria-hidden=\"true\">03</span>",
+      "css": ".ds-control-number{width:3.2rem;height:3.2rem;display:inline-grid;place-items:center;color:var(--purple);background:var(--paper-strong);border:3px solid var(--purple);border-radius:50%;font-family:var(--display);font-size:1.2rem;font-weight:700}"
+    }
+  ],
+  "narrative": {
+    "northStar": "L’atlas de terrain personnel",
+    "overview": "Le système transforme le portfolio d’Anthony en itinéraire public : une feuille cartographique ivoire, des encres de terrain et une surimpression violette relient identité, démarche et projets concrets. Il doit paraître personnel, curieux, précis et ouvert, avec la matérialité calme d’une carte que l’on consulte plutôt que le vernis d’un produit logiciel générique.\n\nLa densité vient des lignes, légendes, numéros et métadonnées, jamais d’une accumulation de panneaux. Le tracé donne le mouvement et le violet donne la direction ; les contenus gardent une hiérarchie franche, de grandes respirations et des longueurs de lecture maîtrisées. Le système refuse la grille uniforme de cartes, l’univers sombre néon, les codes crypto ou gamer et l’interface corporate impersonnelle.",
+    "keyCharacteristics": [
+      "Papier cartographique ivoire texturé, soutenu par des encres topographiques olive, ocre, bleue et brune.",
+      "Tracé violet continu, contrôles circulaires numérotés et règles fines comme vocabulaire de navigation.",
+      "Titres condensés, directs et très présents, associés à un texte courant calme et lisible.",
+      "Surfaces plates et carrées ; la hiérarchie repose sur le contraste, les bordures et la superposition tonale.",
+      "Parcours responsive préservant la narration de 01 à 04 jusqu’à 320 px."
+    ],
+    "rules": [
+      {
+        "name": "The Purple Route Rule",
+        "body": "Le violet signale un trajet, une action ou un état actif ; il ne devient jamais un remplissage décoratif de masse.",
+        "section": "colors"
+      },
+      {
+        "name": "The Terrain Ink Rule",
+        "body": "Olive, ocre, bleu et brun appartiennent au terrain ou à l’information spécialisée ; ils ne remplacent pas le violet comme voix interactive.",
+        "section": "colors"
+      },
+      {
+        "name": "The Legend Voice Rule",
+        "body": "Réserver les capitales condensées aux libellés courts ; ne jamais composer un paragraphe ou une explication longue comme une légende.",
+        "section": "typography"
+      },
+      {
+        "name": "The Continuous Route Rule",
+        "body": "À chaque largeur, conserver un lien visuel entre le contrôle 01, l’identité et l’action principale ; recadrer le trajet avant d’en abandonner la grammaire.",
+        "section": "layout"
+      },
+      {
+        "name": "The Printed Plane Rule",
+        "body": "Une surface au repos reste sur le même plan que la feuille ; bordures, tons et espacements suffisent à l’organiser.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Control Circle Rule",
+        "body": "Chaque cercle doit signifier un point, une personne ou une étape ; ne pas arrondir les conteneurs pour simplement adoucir l’interface.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do faire du tracé violet et des contrôles numérotés le fil conducteur des parcours importants.",
+      "Do employer des règles fines, des cellules jointives et des aplats de papier pour structurer l’information sans ombre.",
+      "Do réserver Barlow Condensed aux titres et libellés courts, puis Source Sans 3 aux contenus à lire.",
+      "Do vérifier chaque composition à 320 px, au clavier et avec la réduction des animations activée.",
+      "Do présenter les projets comme des preuves publiques et lisibles, avec leurs vrais statuts et métadonnées."
+    ],
+    "donts": [
+      "Don't transformer le portfolio en grille générique de cartes arrondies et surélevées.",
+      "Don't réintroduire un thème sombre néon, une esthétique terminal, crypto, gamer ou corporate impersonnelle.",
+      "Don't utiliser les encres de terrain comme accents interactifs concurrents du violet.",
+      "Don't multiplier les cercles décoratifs : chaque cercle doit conserver une fonction de contrôle ou de repère.",
+      "Don't laisser la métaphore cartographique réduire le contraste, masquer l’identité ou éloigner l’action principale."
+    ]
+  }
+}

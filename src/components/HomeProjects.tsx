@@ -1,6 +1,7 @@
 import type { ProjectData } from "../project-api";
 import { useProjectCollection } from "../project-api";
 import { ProjectCard } from "./ProjectCard";
+import { ArrowIcon } from "./Icons";
 import { LoadingProjects, ProjectsUnavailable, StaleNotice } from "./ProjectStates";
 
 export function HomeProjects({
@@ -28,13 +29,13 @@ export function HomeProjects({
         </div>
       ) : (
         <div className="project-grid">
-          {projects.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
+          {projects.map((project, index) => (
+            <ProjectCard key={project.slug} project={project} controlNumber={index + 2} />
           ))}
         </div>
       )}
       <a className="text-link" href="/projets">
-        Explorer tout le catalogue <span aria-hidden="true">→</span>
+        Explorer tout le catalogue <ArrowIcon />
       </a>
     </>
   );

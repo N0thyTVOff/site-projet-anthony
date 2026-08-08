@@ -1,14 +1,22 @@
+import { ArrowIcon } from "./Icons";
 import type { ProjectSummary } from "../types/api";
 
 interface ProjectCardProps {
   readonly project: ProjectSummary;
+  readonly controlNumber?: number | undefined;
 }
 
-export function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({ project, controlNumber }: ProjectCardProps) {
   return (
     <article className="project-card">
       <div className="project-card__topline">
-        <span className="status-dot" aria-hidden="true" />
+        {controlNumber === undefined ? (
+          <span className="status-dot" aria-hidden="true" />
+        ) : (
+          <span className="project-control" aria-hidden="true">
+            {controlNumber.toString().padStart(2, "0")}
+          </span>
+        )}
         <span>{project.status}</span>
       </div>
       <h3>{project.name}</h3>
@@ -19,7 +27,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         ))}
       </ul>
       <a href={`/projets/${encodeURIComponent(project.slug)}`}>
-        Découvrir le projet <span aria-hidden="true">→</span>
+        Découvrir le projet <ArrowIcon />
       </a>
     </article>
   );
