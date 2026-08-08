@@ -20,6 +20,8 @@ Navigateur
 La production reste statique par défaut. La voie Passenger est préparée sous forme de releases
 immuables et ne peut être activée qu’après autorisation explicite. La création cPanel, les chemins,
 les contrôles et le retour arrière sont détaillés dans [DEPLOYMENT.md](DEPLOYMENT.md).
+Tant que cette bascule n’a pas eu lieu, la release matérialise un instantané public des pages et de
+l’API dans `dist/` afin que le catalogue ne dépende pas d’un backend absent.
 
 ## Parcours d’une requête
 

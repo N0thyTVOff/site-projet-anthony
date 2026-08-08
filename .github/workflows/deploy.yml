@@ -115,6 +115,11 @@ jobs:
             package.json \
             package-lock.json \
             scripts/verify-production.sh
+      - name: Générer l’instantané du mode statique
+        if: env.DEPLOY_MODE == 'static'
+        env:
+          GITHUB_API_TOKEN: ${{ github.token }}
+        run: npm run build:static-fallback
       - name: Déterminer l’adresse IP du runner
         id: runner-ip
         run: echo "ipv4=$(curl --fail --silent --show-error --max-time 15 https://api.ipify.org)" >> "$GITHUB_OUTPUT"

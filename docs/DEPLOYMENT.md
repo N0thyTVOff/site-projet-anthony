@@ -7,6 +7,12 @@ Le workflow conserve le site statique tant que la variable d’environnement Git
 l’application dans cPanel ou toucher au domaine de production constitue une bascule : ces actions
 nécessitent l’autorisation explicite d’Anthony au moment de leur exécution.
 
+En mode `static`, chaque GitHub Release démarre temporairement le backend sur le runner, récupère
+les seuls dépôts publics, puis génère dans `dist/` l’accueil, le catalogue, chaque fiche, les
+réponses API de secours, le sitemap et les cartes sociales. Le site reste donc complet sans
+Passenger, mais ses données GitHub sont celles de la dernière release. L’actualisation selon le
+cache serveur ne commencera qu’après la bascule Node.js autorisée.
+
 Le workflow ne répond qu’à l’événement `release.published`. Il refuse les brouillons, les
 préversions, les tags non conformes et un code qui ne correspond pas au tag. Une pull request ne
 peut donc jamais publier. La séquence reste : Release PR fusionnée manuellement → GitHub Release

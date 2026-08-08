@@ -33,8 +33,11 @@ const application = (
   </StrictMode>
 );
 
-if (root.childElementCount > 0) {
+const isStaticSnapshot = root.dataset.staticSnapshot === "true";
+
+if (root.childElementCount > 0 && !isStaticSnapshot) {
   hydrateRoot(root, application);
 } else {
+  if (isStaticSnapshot) root.replaceChildren();
   createRoot(root).render(application);
 }

@@ -24,12 +24,14 @@
     "test:e2e": "npm run build && playwright test",
     "test:e2e:run": "playwright test",
     "test:deployment": "bash scripts/test-deployment.sh",
+    "test:static-fallback": "node scripts/test-static-fallback.mjs",
+    "build:static-fallback": "node scripts/create-static-fallback.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:performance": "node scripts/check-performance.mjs",
     "quality": "npm run check:links && npm run test:contracts && npm run check:performance",
     "audit:prod": "npm audit --omit=dev --audit-level=high",
     "validate:content": "node --experimental-strip-types src/content/project-editorial.ts",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test:coverage && npm run test:deployment && npm run build"
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test:coverage && npm run test:deployment && npm run test:static-fallback && npm run build"
   },
   "dependencies": {
     "marked": "18.0.9",

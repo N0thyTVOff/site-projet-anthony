@@ -166,9 +166,16 @@ test("une panne GitHub affiche une erreur stable sans boucle de requêtes", asyn
   });
   await page.goto("/projets");
 
-  await expect(page.getByRole("alert")).toContainText("Impossible de charger");
-  await page.waitForTimeout(500);
-  expect(requestCount).toBe(1);
+  const staticSnapshot =
+    (await page.locator("#root").getAttribute("data-static-snapshot")) === "true";
+  if (staticSnapshot) {
+    await expect(page.locator("article.project-card").first()).toBeVisible();
+    expect(requestCount).toBe(0);
+  } else {
+    await expect(page.getByRole("alert")).toContainText("Impossible de charger");
+    await page.waitForTimeout(500);
+    expect(requestCount).toBe(1);
+  }
 });
 
 test("respecte les objectifs LCP et CLS sur un viewport mobile", async ({ page }) => {

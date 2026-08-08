@@ -8,3 +8,13 @@ RewriteRule ^ https://aviani.powernode.fr%{REQUEST_URI} [R=301,L,NE]
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteCond %{HTTPS} !on
 RewriteRule ^ https://aviani.powernode.fr%{REQUEST_URI} [R=301,L,NE]
+
+# Servir les fichiers et instantanés générés, puis laisser React résoudre les autres routes.
+Options -MultiViews
+RewriteRule ^api/health/?$ api/health/index.html [L]
+RewriteRule ^api/projects/?$ api/projects/index.html [L]
+RewriteRule ^api/projects/([a-z0-9-]+)/?$ api/projects/$1/index.html [L]
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+RewriteRule ^ index.html [L]
