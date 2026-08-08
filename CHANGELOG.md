@@ -5,6 +5,13 @@ Toutes les modifications notables seront documentées dans ce fichier par Releas
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les versions suivent
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.1.5](https://github.com/N0thyTVOff/site-projet-anthony/compare/v0.1.4...v0.1.5) (2026-08-08)
+
+
+### Corrections
+
+* synchroniser le client public en mode node ([#41](https://github.com/N0thyTVOff/site-projet-anthony/issues/41)) ([7e9162a](https://github.com/N0thyTVOff/site-projet-anthony/commit/7e9162a79355f11ae9abbd452ca70cfc442b81ca))
+
 ## [0.1.4](https://github.com/N0thyTVOff/site-projet-anthony/compare/v0.1.3...v0.1.4) (2026-08-08)
 
 
