@@ -30,6 +30,7 @@ Fonctionnalités disponibles :
 - mise en page responsive et respect de la réduction des animations ;
 - backend Node.js préparé avec rendu serveur et API interne ;
 - découverte et normalisation des dépôts GitHub publics avec cache résilient.
+- enrichissement éditorial strict et optionnel, séparé des composants d’interface.
 
 Fonctionnalités prévues :
 
@@ -55,18 +56,19 @@ npm start
 
 ## Commandes utiles
 
-| Commande                | Rôle                                           |
-| ----------------------- | ---------------------------------------------- |
-| `npm run dev`           | Démarrer le site localement                    |
-| `npm start`             | Démarrer le bundle serveur déjà construit      |
-| `npm run lint`          | Vérifier les règles de code et d’accessibilité |
-| `npm run format:check`  | Vérifier le formatage                          |
-| `npm run typecheck`     | Vérifier les types TypeScript                  |
-| `npm test`              | Exécuter les tests unitaires                   |
-| `npm run test:coverage` | Exécuter les tests avec seuils de couverture   |
-| `npm run build`         | Produire le client et le serveur Node.js       |
-| `npm run check`         | Lancer tous les contrôles locaux               |
-| `npm run audit:prod`    | Auditer les dépendances de production          |
+| Commande                   | Rôle                                           |
+| -------------------------- | ---------------------------------------------- |
+| `npm run dev`              | Démarrer le site localement                    |
+| `npm start`                | Démarrer le bundle serveur déjà construit      |
+| `npm run lint`             | Vérifier les règles de code et d’accessibilité |
+| `npm run format:check`     | Vérifier le formatage                          |
+| `npm run typecheck`        | Vérifier les types TypeScript                  |
+| `npm run validate:content` | Valider les surcharges éditoriales             |
+| `npm test`                 | Exécuter les tests unitaires                   |
+| `npm run test:coverage`    | Exécuter les tests avec seuils de couverture   |
+| `npm run build`            | Produire le client et le serveur Node.js       |
+| `npm run check`            | Lancer tous les contrôles locaux               |
+| `npm run audit:prod`       | Auditer les dépendances de production          |
 
 La configuration détaillée se trouve dans [INSTALLATION.md](INSTALLATION.md). Le fichier
 [`.env.example`](.env.example) confirme qu’aucune variable n’est requise actuellement.

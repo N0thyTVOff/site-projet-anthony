@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run typecheck && npm run build:client && npm run build:server",
+    "build": "npm run typecheck && npm run validate:content && npm run build:client && npm run build:server",
     "build:client": "vite build",
     "build:server": "vite build --ssr server/index.ts --outDir server-dist",
     "start": "node server-dist/index.js",
@@ -21,6 +21,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "audit:prod": "npm audit --omit=dev --audit-level=high",
+    "validate:content": "node --experimental-strip-types src/content/project-editorial.ts",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm run test:coverage && npm run build"
   },
   "dependencies": {

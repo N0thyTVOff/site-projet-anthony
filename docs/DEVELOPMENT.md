@@ -33,18 +33,45 @@ Les pages ne sont pas créées manuellement. La route `/projets/:slug` utilise l
 dans l’instantané GitHub et `/projets` construit automatiquement la liste, les langages et les
 filtres.
 
-Pour masquer volontairement un dépôt public, ajoutez son slug à `excludedProjectSlugs` dans
-`src/content/project-presentation.ts`. Pour conserver une ancienne URL après un renommage,
-ajoutez l’association dans `renamedProjectSlugs` :
+Les surcharges personnelles sont regroupées dans `src/content/project-editorial.ts`, indexées par
+nom de dépôt en minuscules. Ne recopiez pas le nom, la description, les langages ou les compteurs
+GitHub : ces données restent synchronisées automatiquement.
 
 ```ts
-export const renamedProjectSlugs = {
-  "ancien-nom": "nouveau-nom",
-};
+const editorialEntries = {
+  "mon-projet": {
+    status: "en cours",
+    featured: true,
+    overview: "Présentation personnelle du projet.",
+    motivation: "Pourquoi ce projet existe.",
+    features: [
+      { title: "Fonction utile", description: "Ce qu’elle apporte réellement." },
+    ],
+    demoUrl: "https://exemple.fr/",
+    documentationUrl: "https://github.com/N0thyTVOff/mon-projet#readme",
+    relatedRepositories: ["autre-projet"],
+    aliases: ["ancien-nom"],
+    noIndex: false,
+  },
+} as const satisfies ProjectEditorialRegistry;
 ```
 
-La cible doit être un dépôt public éligible au moment de la requête ; sinon l’ancienne URL reste
-une `404`. Toute modification de ces règles doit recevoir un test de route correspondant.
+Les champs disponibles couvrent le statut, la mise en avant, la motivation, le contexte, le public
+visé, les fonctionnalités, les enseignements, les médias, l’installation, la feuille de route,
+les problèmes connus, la démonstration, la documentation et les projets liés. `excluded: true`
+retire entièrement le dépôt du portfolio. `noIndex: true` conserve sa page mais demande aux
+futures métadonnées SEO de ne pas l’indexer. `aliases` génère les redirections depuis les anciens
+noms.
+
+La priorité est explicite : une propriété éditoriale renseignée remplace uniquement son équivalent
+d’affichage (`status`, `featured` ou `demoUrl`) ; toutes les autres données continuent de venir de
+GitHub. Sans entrée, un nouveau dépôt obtient la même page générique qu’auparavant. Un projet lié
+est résolu depuis le catalogue et n’est pas affiché s’il est absent ou exclu.
+
+Le registre est validé dès son import, donc pendant le typecheck et le build. Les URLs doivent être
+absolues en HTTPS, les images doivent avoir un texte alternatif, les vidéos une piste de
+sous-titres, les statuts doivent être connus et les alias ne peuvent pas entrer en conflit. Une
+erreur indique le chemin exact de l’entrée à corriger.
 
 La fiche projet utilise `ProjectDetails`, défini dans `src/types/project-details.ts`. Ses données
 enrichies sont optionnelles : ne créez pas de tableau vide, de compteur fictif ou de texte de

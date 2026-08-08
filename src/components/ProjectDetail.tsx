@@ -146,6 +146,9 @@ function ProjectPageContent({ project, synchronizedAt, freshness }: ProjectDetai
   );
   const hasPresentation =
     project.overview !== undefined || project.description.length > 0;
+  const hasEditorialContext = Boolean(
+    project.motivation ?? project.context ?? project.audience,
+  );
   const hasFeatures = Boolean(project.features?.length);
   const hasMedia = Boolean(project.media?.length);
   const hasTechnologies = project.languages.length > 0;
@@ -156,6 +159,7 @@ function ProjectPageContent({ project, synchronizedAt, freshness }: ProjectDetai
   const hasContributors = Boolean(project.contributors?.length);
   const hasRoadmap = Boolean(project.roadmap?.length);
   const hasKnownIssues = Boolean(project.knownIssues?.length);
+  const hasLessonsLearned = Boolean(project.lessonsLearned?.length);
   const hasRelatedProjects = Boolean(project.relatedProjects?.length);
   const releases = project.releases ?? [];
   const latestRelease = releases[0];
@@ -164,6 +168,7 @@ function ProjectPageContent({ project, synchronizedAt, freshness }: ProjectDetai
 
   const sectionLinks = [
     hasPresentation ? { href: "#presentation", label: "Présentation" } : null,
+    hasEditorialContext ? { href: "#demarche", label: "Démarche" } : null,
     hasFeatures ? { href: "#fonctionnalites", label: "Fonctionnalités" } : null,
     hasMedia ? { href: "#apercu", label: "Aperçu" } : null,
     hasTechnologies ? { href: "#technologies", label: "Technologies" } : null,
@@ -245,6 +250,39 @@ function ProjectPageContent({ project, synchronizedAt, freshness }: ProjectDetai
             <h2 id="presentation-title">À propos du projet.</h2>
           </div>
           <p className="project-prose">{project.overview ?? project.description}</p>
+        </section>
+      ) : null}
+
+      {hasEditorialContext ? (
+        <section
+          className="project-section"
+          id="demarche"
+          aria-labelledby="editorial-context-title"
+        >
+          <div className="project-section__heading">
+            <p className="eyebrow">Démarche</p>
+            <h2 id="editorial-context-title">Pourquoi ce projet.</h2>
+          </div>
+          <dl className="editorial-context">
+            {project.motivation ? (
+              <div>
+                <dt>Motivation</dt>
+                <dd>{project.motivation}</dd>
+              </div>
+            ) : null}
+            {project.context ? (
+              <div>
+                <dt>Contexte</dt>
+                <dd>{project.context}</dd>
+              </div>
+            ) : null}
+            {project.audience ? (
+              <div>
+                <dt>Pour qui</dt>
+                <dd>{project.audience}</dd>
+              </div>
+            ) : null}
+          </dl>
         </section>
       ) : null}
 
@@ -469,6 +507,11 @@ function ProjectPageContent({ project, synchronizedAt, freshness }: ProjectDetai
             <ExternalLink href={repositorySectionUrl(project.repositoryUrl, "releases")}>
               Voir les versions et téléchargements
             </ExternalLink>
+            {project.documentationUrl ? (
+              <ExternalLink href={project.documentationUrl}>
+                Consulter la documentation
+              </ExternalLink>
+            ) : null}
           </div>
           <dl className="project-metadata">
             {project.license ? (
@@ -493,7 +536,7 @@ function ProjectPageContent({ project, synchronizedAt, freshness }: ProjectDetai
         </div>
       </section>
 
-      {hasRoadmap || hasKnownIssues ? (
+      {hasRoadmap || hasKnownIssues || hasLessonsLearned ? (
         <section className="project-section" aria-labelledby="followup-title">
           <div className="project-section__heading">
             <p className="eyebrow">Suivi</p>
@@ -519,6 +562,16 @@ function ProjectPageContent({ project, synchronizedAt, freshness }: ProjectDetai
                 <ul className="known-issues">
                   {project.knownIssues?.map((issue) => (
                     <KnownIssue key={issue.title} issue={issue} />
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {hasLessonsLearned ? (
+              <div>
+                <h3>Enseignements tirés</h3>
+                <ul className="lessons-list">
+                  {project.lessonsLearned?.map((lesson) => (
+                    <li key={lesson}>{lesson}</li>
                   ))}
                 </ul>
               </div>

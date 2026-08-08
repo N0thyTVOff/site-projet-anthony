@@ -787,6 +787,29 @@ h2 {
   background: var(--panel);
   border: 1px solid var(--line);
 }
+.editorial-context {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.editorial-context div {
+  min-width: 0;
+  padding: 1.5rem;
+  background: var(--panel);
+}
+.editorial-context dt {
+  color: var(--cyan);
+  font-weight: 700;
+}
+.editorial-context dd {
+  margin: 0.75rem 0 0;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  line-height: 1.7;
+}
 .release-card__meta {
   display: flex;
   flex-wrap: wrap;
@@ -972,6 +995,7 @@ h2 {
   gap: 1.5rem;
 }
 .roadmap-list,
+.lessons-list,
 .known-issues {
   display: grid;
   gap: 1rem;

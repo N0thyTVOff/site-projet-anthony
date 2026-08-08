@@ -1,16 +1,28 @@
+import { projectEditorialRegistry } from "./project-editorial";
+import type { ProjectEditorialRegistry } from "../types/project-editorial";
+
 export interface ProjectPresentationPolicy {
   readonly excludedSlugs: readonly string[];
   readonly renamedSlugs: Readonly<Record<string, string>>;
+  readonly editorialEntries?: ProjectEditorialRegistry;
 }
 
-// Cette liste constitue la règle éditoriale explicite : ajoutez ici le slug d’un
-// dépôt public qui ne doit jamais apparaître sur le site ni répondre par une page.
-export const excludedProjectSlugs: readonly string[] = [];
+export function createProjectPresentationPolicy(
+  editorialEntries: ProjectEditorialRegistry,
+): ProjectPresentationPolicy {
+  return {
+    excludedSlugs: Object.entries(editorialEntries)
+      .filter(([, entry]) => entry.excluded === true)
+      .map(([repositoryName]) => repositoryName),
+    renamedSlugs: Object.fromEntries(
+      Object.entries(editorialEntries).flatMap(([repositoryName, entry]) =>
+        (entry.aliases ?? []).map((alias) => [alias, repositoryName]),
+      ),
+    ),
+    editorialEntries,
+  };
+}
 
-// Conservez les anciennes URLs lors d’un renommage : "ancien-slug": "nouveau-slug".
-export const renamedProjectSlugs: Readonly<Record<string, string>> = {};
-
-export const projectPresentationPolicy: ProjectPresentationPolicy = {
-  excludedSlugs: excludedProjectSlugs,
-  renamedSlugs: renamedProjectSlugs,
-};
+export const projectPresentationPolicy = createProjectPresentationPolicy(
+  projectEditorialRegistry,
+);

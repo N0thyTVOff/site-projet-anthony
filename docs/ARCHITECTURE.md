@@ -67,8 +67,13 @@ compatibilité, contributeurs, feuille de route, problèmes connus et projets li
 
 L’enrichissement à la demande ajoute les releases, patchnotes nettoyées, assets et événements
 récents uniquement sur une fiche projet. Il possède son propre cache court et ses pannes restent
-isolées du catalogue. Le même modèle extensible permet à l’issue #21 d’ajouter le contenu éditorial sans
-créer un composant différent par dépôt.
+isolées du catalogue. Le même modèle extensible reçoit le contenu éditorial sans créer un
+composant différent par dépôt.
+
+Les surcharges personnelles vivent dans `src/content/project-editorial.ts`. Ce registre strict est
+indexé par nom de dépôt et validé dès son import. La fusion conserve GitHub comme source par défaut,
+puis applique uniquement les propriétés éditoriales présentes. Les exclusions, alias et relations
+entre projets sont dérivés de ce même registre afin d’éviter les configurations contradictoires.
 
 Les liens externes annoncent l’ouverture d’un nouvel onglet, les vidéos exigent une piste de
 sous-titres et le squelette de chargement désactive son animation lorsque la réduction des

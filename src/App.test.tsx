@@ -23,4 +23,26 @@ describe("App", () => {
       "/projets/prepatrack",
     );
   });
+
+  it("place les projets éditorialement mis en avant en premier", () => {
+    render(
+      <App
+        initialProjects={{
+          projects: [
+            projectFixture({ name: "Projet récent", slug: "projet-recent" }),
+            projectFixture({
+              name: "Projet mis en avant",
+              slug: "projet-mis-en-avant",
+              featured: true,
+            }),
+          ],
+          synchronizedAt: "2026-08-08T00:00:00.000Z",
+          freshness: "fresh",
+        }}
+      />,
+    );
+    expect(
+      screen.getAllByRole("link", { name: /Découvrir le projet/i })[0],
+    ).toHaveAttribute("href", "/projets/projet-mis-en-avant");
+  });
 });

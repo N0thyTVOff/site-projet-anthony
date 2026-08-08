@@ -13,7 +13,9 @@ export function HomeProjects({
   if (resource.status === "loading") return <LoadingProjects />;
   if (resource.status === "error") return <ProjectsUnavailable retry={resource.retry} />;
 
-  const projects = resource.value.projects.slice(0, 4);
+  const projects = [...resource.value.projects]
+    .sort((left, right) => Number(right.featured) - Number(left.featured))
+    .slice(0, 4);
   return (
     <>
       {resource.value.freshness === "stale" ? (

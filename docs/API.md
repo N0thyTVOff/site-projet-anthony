@@ -107,6 +107,11 @@ Ces données détaillées utilisent un cache serveur court de deux minutes puis 
 conditionnelles GitHub. Une nouvelle release devient ainsi visible sans nouveau déploiement après
 expiration du cache.
 
+Lorsqu’une entrée éditoriale existe, la réponse peut aussi contenir `overview`, `motivation`,
+`context`, `audience`, `features`, `lessonsLearned`, `media`, `installation`, `roadmap`,
+`knownIssues`, `relatedProjects`, `documentationUrl` et `noIndex`. Leur absence signifie que la
+fiche utilise simplement les valeurs de repli GitHub ; aucun champ vide n’est ajouté.
+
 Le slug est comparé sans tenir compte de la casse. Un projet absent produit un statut `404` et le
 code `PROJECT_NOT_FOUND`.
 Un projet exclu applique la même réponse afin de ne pas créer de différence observable entre un

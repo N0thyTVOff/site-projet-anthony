@@ -8,6 +8,9 @@ const richProject: ProjectDetails = {
   ...projectFixture(),
   overview:
     "PrepaTrack aide à suivre une préparation de commandes sans dépendre d’une connexion permanente.",
+  motivation: "Simplifier un suivi quotidien concret.",
+  context: "Une expérimentation personnelle menée en conditions réelles.",
+  audience: "Les personnes qui préparent et suivent des commandes.",
   homepageUrl: "https://prepatrack.example.com/",
   features: [
     {
@@ -95,6 +98,7 @@ const richProject: ProjectDetails = {
     },
   ],
   roadmap: [{ title: "Ajouter les statistiques", status: "prévu" }],
+  lessonsLearned: ["Valider les parcours essentiels avant d’ajouter des options."],
   knownIssues: [
     {
       title: "Synchronisation lente sur certains appareils",
@@ -108,6 +112,7 @@ const richProject: ProjectDetails = {
       description: "Un autre outil construit par Anthony.",
     },
   ],
+  documentationUrl: "https://docs.example.com/prepatrack",
 };
 
 afterEach(() => {
@@ -126,6 +131,8 @@ describe("ProjectDetail", () => {
     expect(
       screen.getByRole("heading", { name: "Ce que le projet permet de faire." }),
     ).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Pourquoi ce projet." })).toBeVisible();
+    expect(screen.getByText("Simplifier un suivi quotidien concret.")).toBeVisible();
     expect(
       screen.getByRole("img", { name: "Tableau de suivi de PrepaTrack" }),
     ).toBeVisible();
@@ -139,6 +146,10 @@ describe("ProjectDetail", () => {
     );
     expect(screen.getAllByText("@N0thyTVOff").length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: "Feuille de route" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Enseignements tirés" })).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: /Consulter la documentation/i }),
+    ).toHaveAttribute("href", "https://docs.example.com/prepatrack");
     expect(screen.getByRole("link", { name: /Codex Manager/i })).toHaveAttribute(
       "href",
       "/projets/codex-manager",

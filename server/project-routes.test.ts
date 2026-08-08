@@ -38,6 +38,27 @@ describe("project page routes", () => {
     });
   });
 
+  it("fusionne le contenu éditorial dans la page sans modifier le catalogue source", () => {
+    const enrichedPolicy: ProjectPresentationPolicy = {
+      ...policy,
+      editorialEntries: {
+        prepatrack: {
+          overview: "Présentation éditoriale.",
+          featured: true,
+        },
+      },
+    };
+    expect(
+      resolveProjectRoute("/projets/prepatrack", catalog, enrichedPolicy),
+    ).toMatchObject({
+      pageData: {
+        kind: "project",
+        project: { overview: "Présentation éditoriale.", featured: true },
+      },
+    });
+    expect(catalog.projects[0]?.featured).toBe(false);
+  });
+
   it("redirige définitivement la casse, la barre finale et le catalogue", () => {
     expect(resolveProjectRoute("/projets/PREPatrack", catalog, policy)).toEqual({
       kind: "redirect",

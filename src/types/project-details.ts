@@ -91,7 +91,11 @@ export interface RelatedProject {
  */
 export interface ProjectDetails extends ProjectSummary {
   readonly overview?: string;
+  readonly motivation?: string;
+  readonly context?: string;
+  readonly audience?: string;
   readonly features?: readonly ProjectFeature[];
+  readonly lessonsLearned?: readonly string[];
   readonly media?: readonly ProjectMedia[];
   readonly releaseStatus?: ProjectReleaseStatus;
   readonly releases?: readonly ProjectRelease[];
@@ -103,4 +107,6 @@ export interface ProjectDetails extends ProjectSummary {
   readonly roadmap?: readonly ProjectRoadmapItem[];
   readonly knownIssues?: readonly ProjectKnownIssue[];
   readonly relatedProjects?: readonly RelatedProject[];
+  readonly documentationUrl?: string;
+  readonly noIndex?: boolean;
 }

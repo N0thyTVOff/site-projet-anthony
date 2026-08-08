@@ -18,6 +18,7 @@ import { logger as defaultLogger, type Logger } from "./logger";
 import { isCatalogPath, isProjectPath, resolveProjectRoute } from "./project-routes";
 import {
   findProject,
+  mergeProjectEditorial,
   presentableProjects,
   type ProjectCatalog,
   type ProjectCatalogResult,
@@ -380,7 +381,17 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestLis
           sendJson(
             response,
             200,
-            apiSuccess(await enrichProject(options.projectCatalog, project), catalog),
+            apiSuccess(
+              await enrichProject(
+                options.projectCatalog,
+                mergeProjectEditorial(
+                  project,
+                  catalog.projects,
+                  projectPresentationPolicy,
+                ),
+              ),
+              catalog,
+            ),
             method,
           );
           return;

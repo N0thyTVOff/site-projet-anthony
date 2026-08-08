@@ -1,7 +1,12 @@
 import type { ProjectPresentationPolicy } from "../src/content/project-presentation";
 import type { PageData } from "../src/types/page";
 import type { ProjectCatalogResult } from "./projects";
-import { findProject, presentableProjects, renamedProjectSlug } from "./projects";
+import {
+  findProject,
+  mergeProjectEditorial,
+  presentableProjects,
+  renamedProjectSlug,
+} from "./projects";
 
 export interface RenderedProjectRoute {
   readonly kind: "render";
@@ -90,6 +95,10 @@ export function resolveProjectRoute(
   return {
     kind: "render",
     status: 200,
-    pageData: { kind: "project", project, ...metadata },
+    pageData: {
+      kind: "project",
+      project: mergeProjectEditorial(project, catalog.projects, policy),
+      ...metadata,
+    },
   };
 }
