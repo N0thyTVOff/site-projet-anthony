@@ -87,6 +87,10 @@ Le build produit deux sorties non versionnées :
 - `dist/` pour le client statique actuel ;
 - `server-dist/` pour le futur processus Node.js.
 
+`npm run check` répète aussi l’activation atomique d’une release Passenger et simule un contrôle de
+santé en échec. La simulation doit restaurer la release précédente. Elle ne contacte pas O2Switch
+et ne modifie aucun chemin extérieur à son répertoire temporaire.
+
 ## Conventions
 
 - TypeScript strict, sans `any` implicite ;

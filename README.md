@@ -87,7 +87,9 @@ structure.
 - `docs/` : décisions d’architecture et guide de développement.
 
 Voir [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) pour les invariants et
-[docs/PERFORMANCE.md](docs/PERFORMANCE.md) pour les budgets et contrôles qualité.
+[docs/PERFORMANCE.md](docs/PERFORMANCE.md) pour les budgets et contrôles qualité. La préparation
+Passenger, les garde-fous de bascule et le retour arrière sont décrits dans
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Contribution
 

@@ -17,8 +17,9 @@ Navigateur
                                   └── API interne /api/*
 ```
 
-La bascule de la production vers Node.js n’appartient pas à cette fondation. Elle sera réalisée
-séparément dans l’issue #24, après validation de toutes les fonctionnalités dépendantes.
+La production reste statique par défaut. La voie Passenger est préparée sous forme de releases
+immuables et ne peut être activée qu’après autorisation explicite. La création cPanel, les chemins,
+les contrôles et le retour arrière sont détaillés dans [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Parcours d’une requête
 

@@ -29,7 +29,8 @@ jobs:
             --output /dev/null --write-out '%{redirect_url}' \
             "http://aviani.powernode.fr/")
 
-          if [[ "$status" != "301" || "$destination" != "$SITE_ORIGIN/" ]]; then
+          if [[ "$status" != "301" && "$status" != "308" ]] || \
+            [[ "$destination" != "$SITE_ORIGIN/" ]]; then
             echo "La redirection HTTP canonique est invalide." >&2
             exit 1
           fi

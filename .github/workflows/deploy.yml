@@ -19,12 +19,17 @@ jobs:
     environment: production
     env:
       NODE_VERSION: 22.18.0
+      DEPLOY_MODE: ${{ vars.O2SWITCH_DEPLOY_MODE || 'static' }}
+      SITE_ORIGIN: ${{ vars.SITE_ORIGIN || 'https://aviani.powernode.fr' }}
+      HEALTH_PROJECT_PATH: ${{ vars.O2SWITCH_HEALTH_PROJECT_PATH || '/projets/site-projet-anthony' }}
+      O2SWITCH_NODE_BIN_DIR: ${{ vars.O2SWITCH_NODE_BIN_DIR || '/opt/alt/alt-nodejs22/root/usr/bin' }}
       CPANEL_SERVER: ${{ secrets.CPANEL_SERVER }}
       CPANEL_USERNAME: ${{ secrets.CPANEL_USERNAME }}
       CPANEL_API_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
       O2SWITCH_SSH_USERNAME: ${{ secrets.O2SWITCH_SSH_USERNAME }}
       O2SWITCH_HOME_PATH: ${{ secrets.O2SWITCH_HOME_PATH }}
       O2SWITCH_DEPLOY_PATH: ${{ secrets.O2SWITCH_DEPLOY_PATH }}
+      O2SWITCH_NODE_APP_ROOT: ${{ secrets.O2SWITCH_NODE_APP_ROOT }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,31 +41,80 @@ jobs:
           cache: npm
       - name: Valider le tag publié
         run: |
-          npm ci --ignore-scripts
+          if [[ '${{ github.event.release.draft }}' != 'false' || '${{ github.event.release.prerelease }}' != 'false' ]]; then
+            echo "Seule une GitHub Release finale peut atteindre la production." >&2
+            exit 1
+          fi
+          tag_name='${{ github.event.release.tag_name }}'
+          if [[ ! "$tag_name" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Le tag de release n’est pas une version attendue." >&2
+            exit 1
+          fi
+          if [[ "$(git rev-list -n 1 "$tag_name")" != "$(git rev-parse HEAD)" ]]; then
+            echo "Le code extrait ne correspond pas au tag publié." >&2
+            exit 1
+          fi
+          npm ci
           npm run check
           npm run audit:prod
       - name: Valider la cible de synchronisation
+        shell: bash
         run: |
-          case "$O2SWITCH_HOME_PATH" in
-            /home/*) ;;
-            *) echo "La racine SSH doit être un compte sous /home." >&2; exit 1 ;;
-          esac
-          case "${O2SWITCH_HOME_PATH#/home/}" in
-            ""|*/*|*..*)
-              echo "Racine SSH trop large ou ambiguë." >&2
+          [[ "$DEPLOY_MODE" == "static" || "$DEPLOY_MODE" == "node" ]] || {
+            echo "O2SWITCH_DEPLOY_MODE doit valoir static ou node." >&2
+            exit 1
+          }
+          [[ "$O2SWITCH_HOME_PATH" =~ ^/home/[a-zA-Z0-9._-]+$ ]] || {
+            echo "La racine SSH doit désigner un compte unique sous /home." >&2
+            exit 1
+          }
+          [[ "$O2SWITCH_DEPLOY_PATH" =~ ^/home/[a-zA-Z0-9._-]+/[a-zA-Z0-9._/-]+$ ]] || {
+            echo "La cible publique contient un chemin invalide." >&2
+            exit 1
+          }
+          [[ "$O2SWITCH_DEPLOY_PATH" == "$O2SWITCH_HOME_PATH/"* && "$O2SWITCH_DEPLOY_PATH" != *".."* ]] || {
+            echo "La cible publique doit rester dans le compte SSH isolé." >&2
+            exit 1
+          }
+
+          if [[ "$DEPLOY_MODE" == "node" ]]; then
+            [[ "$O2SWITCH_NODE_APP_ROOT" =~ ^/home/[a-zA-Z0-9._-]+/[a-zA-Z0-9._/-]+$ ]] || {
+              echo "La racine applicative Node.js contient un chemin invalide." >&2
               exit 1
-              ;;
-          esac
-          case "$O2SWITCH_DEPLOY_PATH" in
-            "$O2SWITCH_HOME_PATH/"*) ;;
-            *) echo "La cible doit rester dans le compte SSH isolé." >&2; exit 1 ;;
-          esac
-          case "$O2SWITCH_DEPLOY_PATH" in
-            ""|/|/home|/home/|"$O2SWITCH_HOME_PATH"|"$O2SWITCH_HOME_PATH/"|*..*)
-              echo "Cible de déploiement trop large ou ambiguë." >&2
+            }
+            [[ "$O2SWITCH_NODE_APP_ROOT" == "$O2SWITCH_HOME_PATH/"* && "$O2SWITCH_NODE_APP_ROOT" != *".."* ]] || {
+              echo "La racine applicative doit rester dans le compte SSH isolé." >&2
               exit 1
-              ;;
-          esac
+            }
+            [[ "$O2SWITCH_NODE_APP_ROOT" != "$O2SWITCH_DEPLOY_PATH" && \
+              "$O2SWITCH_NODE_APP_ROOT" != "$O2SWITCH_DEPLOY_PATH/"* && \
+              "$O2SWITCH_DEPLOY_PATH" != "$O2SWITCH_NODE_APP_ROOT/"* ]] || {
+              echo "Les sources Node.js et la racine publique doivent être séparées." >&2
+              exit 1
+            }
+            [[ "$O2SWITCH_NODE_BIN_DIR" =~ ^/opt/alt/alt-nodejs22/root/usr/bin$ ]] || {
+              echo "Le runtime distant doit rester la distribution Node.js 22 O2Switch." >&2
+              exit 1
+            }
+            [[ "$SITE_ORIGIN" =~ ^https://[a-z0-9.-]+$ ]] || {
+              echo "SITE_ORIGIN doit être une origine HTTPS sans chemin." >&2
+              exit 1
+            }
+            [[ "$HEALTH_PROJECT_PATH" =~ ^/projets/[a-z0-9][a-z0-9-]*$ ]] || {
+              echo "Le chemin de contrôle projet est invalide." >&2
+              exit 1
+            }
+          fi
+      - name: Préparer l’archive du backend
+        if: env.DEPLOY_MODE == 'node'
+        shell: bash
+        run: |
+          tar --create --gzip --file node-release.tgz \
+            dist \
+            server-dist \
+            package.json \
+            package-lock.json \
+            scripts/verify-production.sh
       - name: Déterminer l’adresse IP du runner
         id: runner-ip
         run: echo "ipv4=$(curl --fail --silent --show-error --max-time 15 https://api.ipify.org)" >> "$GITHUB_OUTPUT"
@@ -81,21 +135,89 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           printf '%s\n' "$SSH_HOST_KEY" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+      - name: Vérifier l’identité du compte isolé
+        shell: bash
+        run: |
+          identity=$(ssh \
+            -p 22 \
+            -i ~/.ssh/deploy_key \
+            -o BatchMode=yes \
+            -o ConnectTimeout=20 \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            "$O2SWITCH_SSH_USERNAME@$CPANEL_SERVER" \
+            'printf "%s|%s" "$USER" "$HOME"')
+          [[ "$identity" == "$O2SWITCH_SSH_USERNAME|$O2SWITCH_HOME_PATH" ]] || {
+            echo "Le compte SSH ne correspond pas à la cible attendue." >&2
+            exit 1
+          }
       - name: Synchroniser le site statique
+        if: env.DEPLOY_MODE == 'static'
         run: |
           rsync --archive --compress --delete --timeout=60 \
             -e "ssh -p 22 -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
             dist/ "$O2SWITCH_SSH_USERNAME@$CPANEL_SERVER:${O2SWITCH_DEPLOY_PATH%/}/"
+      - name: Transférer la release Node.js
+        if: env.DEPLOY_MODE == 'node'
+        id: node-release
+        shell: bash
+        run: |
+          tag_name='${{ github.event.release.tag_name }}'
+          release_id="$tag_name-$(git rev-parse --short=12 HEAD)"
+          remote_archive="${O2SWITCH_NODE_APP_ROOT%/}/incoming/$release_id.tgz"
+
+          ssh -p 22 -i ~/.ssh/deploy_key \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "$O2SWITCH_SSH_USERNAME@$CPANEL_SERVER" \
+            "mkdir -p '${O2SWITCH_NODE_APP_ROOT%/}/incoming'"
+
+          checksum=$(sha256sum node-release.tgz | cut -d ' ' -f 1)
+          printf '%s  %s\n' "$checksum" "$(basename "$remote_archive")" > node-release.tgz.sha256
+
+          rsync --archive --compress --timeout=60 \
+            -e "ssh -p 22 -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            node-release.tgz \
+            "$O2SWITCH_SSH_USERNAME@$CPANEL_SERVER:$remote_archive"
+          rsync --archive --compress --timeout=60 \
+            -e "ssh -p 22 -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            node-release.tgz.sha256 \
+            "$O2SWITCH_SSH_USERNAME@$CPANEL_SERVER:$remote_archive.sha256"
+
+          echo "release-id=$release_id" >> "$GITHUB_OUTPUT"
+      - name: Installer, activer et contrôler le backend
+        if: env.DEPLOY_MODE == 'node'
+        env:
+          RELEASE_ID: ${{ steps.node-release.outputs.release-id }}
+        shell: bash
+        run: |
+          remote_archive="${O2SWITCH_NODE_APP_ROOT%/}/incoming/$RELEASE_ID.tgz"
+          ssh -p 22 -i ~/.ssh/deploy_key \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "$O2SWITCH_SSH_USERNAME@$CPANEL_SERVER" \
+            bash -s -- \
+              "$O2SWITCH_HOME_PATH" \
+              "$O2SWITCH_NODE_APP_ROOT" \
+              "$O2SWITCH_DEPLOY_PATH" \
+              "$RELEASE_ID" \
+              "$remote_archive" \
+              "$remote_archive.sha256" \
+              "$O2SWITCH_NODE_BIN_DIR" \
+              "$SITE_ORIGIN" \
+              "$HEALTH_PROJECT_PATH" \
+            < scripts/deploy-passenger.sh
       - name: Retirer l’autorisation temporaire
         if: always() && steps.runner-ip.outputs.ipv4 != ''
         env:
           RUNNER_IP: ${{ steps.runner-ip.outputs.ipv4 }}
         run: |
+          cleanup_failed=0
           for direction in in out; do
             curl --fail --silent --show-error --max-time 45 \
               -H "Authorization: cpanel $CPANEL_USERNAME:$CPANEL_API_TOKEN" \
-              "https://$CPANEL_SERVER:2083/execute/SshWhitelist/remove?address=$RUNNER_IP&port=22&direction=$direction" >/dev/null
+              "https://$CPANEL_SERVER:2083/execute/SshWhitelist/remove?address=$RUNNER_IP&port=22&direction=$direction" \
+              >/dev/null || cleanup_failed=1
           done
+          exit "$cleanup_failed"
       - name: Effacer la clé SSH du runner
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/known_hosts
