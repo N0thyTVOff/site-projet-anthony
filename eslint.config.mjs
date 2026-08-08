@@ -41,8 +41,15 @@ export default tseslint.config(
     },
   },
   {
-    files: ["vite.config.ts", "vitest.config.ts", "server/**/*.ts"],
+    files: [
+      "vite.config.ts",
+      "vitest.config.ts",
+      "playwright.config.ts",
+      "server/**/*.ts",
+      "e2e/**/*.ts",
+      "scripts/**/*.mjs",
+    ],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
-    languageOptions: { globals: globals.node },
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 );

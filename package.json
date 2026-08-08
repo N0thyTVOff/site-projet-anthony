@@ -20,6 +20,12 @@
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:contracts": "vitest run server/app.test.ts server/seo.test.ts src/entry-server.test.tsx",
+    "test:e2e": "npm run build && playwright test",
+    "test:e2e:run": "playwright test",
+    "check:links": "node scripts/check-links.mjs",
+    "check:performance": "node scripts/check-performance.mjs",
+    "quality": "npm run check:links && npm run test:contracts && npm run check:performance",
     "audit:prod": "npm audit --omit=dev --audit-level=high",
     "validate:content": "node --experimental-strip-types src/content/project-editorial.ts",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm run test:coverage && npm run build"
@@ -32,7 +38,9 @@
     "sharp": "0.35.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.12.1",
     "@eslint/js": "9.39.4",
+    "@playwright/test": "1.62.1",
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "16.3.2",
     "@types/node": "22.19.19",

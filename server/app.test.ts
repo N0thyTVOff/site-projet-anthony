@@ -5,6 +5,7 @@ import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { render } from "../src/entry-server";
 import { createRequestHandler } from "./app";
 import type { ServerConfig } from "./config";
 import { GitHubServiceError } from "./github/errors";
@@ -12,7 +13,7 @@ import type { Logger } from "./logger";
 import type { ProjectCatalog } from "./projects";
 
 const template =
-  '<!doctype html><html lang="fr"><head><!--page-head--></head><body><div id="root"><!--app-html--></div><!--page-data--></body></html>';
+  '<!doctype html><html lang="fr"><head><!--page-head--><title>Titre par défaut</title><!--page-head-end--></head><body><div id="root"><!--app-html--></div><!--page-data--></body></html>';
 
 function listen(server: Server): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -243,6 +244,42 @@ describe("application server", () => {
     expect(missingBody).toContain('content="noindex, nofollow"');
   });
 
+  it("livre le contenu essentiel d’un projet dans le HTML avant JavaScript", async () => {
+    const ssrServer = createServer(
+      createRequestHandler({
+        config: {
+          host: "127.0.0.1",
+          port: 3000,
+          clientDirectory,
+          production: false,
+          canonicalOrigin: "https://aviani.powernode.fr",
+          github: {
+            owner: "N0thyTVOff",
+            cacheTtlMs: 300_000,
+            requestTimeoutMs: 10_000,
+          },
+        },
+        template,
+        projectCatalog,
+        logger: testLogger,
+        renderPage: render,
+      }),
+    );
+    const ssrOrigin = await listen(ssrServer);
+    try {
+      const response = await fetch(`${ssrOrigin}/projets/prepatrack`);
+      const body = await response.text();
+      const hydrationDataPosition = body.indexOf('id="page-data"');
+      expect(response.status).toBe(200);
+      expect(body).toContain("<title>PrepaTrack — projet d’Anthony Viani</title>");
+      expect(body).toContain("Consulter le code sur GitHub");
+      expect(body.indexOf("PrepaTrack")).toBeGreaterThan(-1);
+      expect(body.indexOf("PrepaTrack")).toBeLessThan(hydrationDataPosition);
+    } finally {
+      await close(ssrServer);
+    }
+  });
+
   it("redirige HTTP et www vers l’origine canonique en production", async () => {
     const canonicalServer = createServer(
       createRequestHandler({
@@ -382,10 +419,7 @@ describe("application server", () => {
         template,
         projectCatalog: unavailableCatalog,
         logger: testLogger,
-        renderPage: (_pathname, pageData, status) => ({
-          html: `<main>${pageData.kind}</main>`,
-          status,
-        }),
+        renderPage: render,
       }),
     );
     const unavailableOrigin = await listen(unavailableServer);
@@ -393,7 +427,7 @@ describe("application server", () => {
       const response = await fetch(`${unavailableOrigin}/projets`);
       expect(response.status).toBe(503);
       expect(response.headers.get("retry-after")).toBe("90");
-      expect(await response.text()).toContain("unavailable");
+      expect(await response.text()).toContain("Impossible de charger les projets");
     } finally {
       await close(unavailableServer);
     }
@@ -509,5 +543,28 @@ describe("application server", () => {
         renderPage: () => ({ html: "", status: 200 }),
       }),
     ).toThrow("métadonnées SEO");
+  });
+
+  it("exige la fin du bloc de métadonnées SEO", () => {
+    const config: ServerConfig = {
+      host: "127.0.0.1",
+      port: 3000,
+      clientDirectory,
+      production: false,
+      canonicalOrigin: "https://aviani.powernode.fr",
+      github: {
+        owner: "N0thyTVOff",
+        cacheTtlMs: 300_000,
+        requestTimeoutMs: 10_000,
+      },
+    };
+    expect(() =>
+      createRequestHandler({
+        config,
+        template: '<!--page-head--><div id="root"><!--app-html--></div><!--page-data-->',
+        projectCatalog,
+        renderPage: () => ({ html: "", status: 200 }),
+      }),
+    ).toThrow("fin des métadonnées SEO");
   });
 });

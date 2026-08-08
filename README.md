@@ -86,7 +86,8 @@ structure.
 - `server/` : configuration, API, fichiers publics et rendu HTTP ;
 - `docs/` : décisions d’architecture et guide de développement.
 
-Voir [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) pour les invariants.
+Voir [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) pour les invariants et
+[docs/PERFORMANCE.md](docs/PERFORMANCE.md) pour les budgets et contrôles qualité.
 
 ## Contribution
 

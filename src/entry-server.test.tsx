@@ -34,6 +34,7 @@ describe("server rendering", () => {
     expect(result.html).toContain("Consulter le code sur GitHub");
     expect(result.html).toContain('aria-label="Fil d’Ariane"');
     expect(result.html).toContain('href="/projets"');
+    expect(new TextEncoder().encode(result.html).byteLength).toBeLessThan(120 * 1024);
   });
 
   it("rend une page 404", () => {

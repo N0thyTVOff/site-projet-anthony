@@ -59,12 +59,21 @@ function ProjectMediaGallery({ media }: { readonly media: readonly ProjectMedia[
         {media.map((item) => (
           <figure key={`${item.kind}-${item.url}`}>
             {item.kind === "image" ? (
-              <img src={item.url} alt={item.alt} loading="lazy" />
+              <img
+                src={item.url}
+                alt={item.alt}
+                width="1200"
+                height="675"
+                loading="lazy"
+                decoding="async"
+              />
             ) : (
               <video
                 src={item.url}
                 controls
-                preload="metadata"
+                width="1200"
+                height="675"
+                preload="none"
                 poster={item.posterUrl}
                 aria-label={item.title}
               >
@@ -453,7 +462,14 @@ function ProjectPageContent({ project, synchronizedAt, freshness }: ProjectDetai
                   <li key={contributor.login}>
                     <ExternalLink href={contributor.profileUrl}>
                       {contributor.avatarUrl ? (
-                        <img src={contributor.avatarUrl} alt="" loading="lazy" />
+                        <img
+                          src={contributor.avatarUrl}
+                          alt=""
+                          width="40"
+                          height="40"
+                          loading="lazy"
+                          decoding="async"
+                        />
                       ) : null}
                       <span>@{contributor.login}</span>
                     </ExternalLink>

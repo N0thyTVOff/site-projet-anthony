@@ -312,6 +312,10 @@ function serializePageData(pageData: PageData): string {
   return `<script id="page-data" type="application/json">${json}</script>`;
 }
 
+function injectPageHead(template: string, head: string): string {
+  return template.replace(/<!--page-head-->[\s\S]*?<!--page-head-end-->/u, head);
+}
+
 export function createRequestHandler(options: RequestHandlerOptions): RequestListener {
   if (!options.template.includes("<!--app-html-->")) {
     throw new Error("Le modèle HTML ne contient pas le point d’injection SSR.");
@@ -321,6 +325,9 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestLis
   }
   if (!options.template.includes("<!--page-head-->")) {
     throw new Error("Le modèle HTML ne contient pas les métadonnées SEO.");
+  }
+  if (!options.template.includes("<!--page-head-end-->")) {
+    throw new Error("Le modèle HTML ne contient pas la fin des métadonnées SEO.");
   }
 
   const applicationLogger = options.logger ?? defaultLogger;
@@ -575,8 +582,7 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestLis
 
         const renderedPage = options.renderPage(pathname, pageData, pageStatus);
         const seo = createSeoDocument(pathname, pageData, options.config.canonicalOrigin);
-        const html = options.template
-          .replace("<!--page-head-->", seo.head)
+        const html = injectPageHead(options.template, seo.head)
           .replace("<!--app-html-->", renderedPage.html)
           .replace("<!--page-data-->", serializePageData(pageData));
         response.setHeader("Content-Type", CONTENT_TYPES[".html"]);

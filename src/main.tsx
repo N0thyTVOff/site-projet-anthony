@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
+import { ClientRouter } from "./ClientRouter";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { SiteRouter } from "./SiteRouter";
 import type { PageData } from "./types/page";
 import "./styles.css";
 
@@ -28,7 +28,7 @@ if (!root) {
 const application = (
   <StrictMode>
     <ErrorBoundary>
-      <SiteRouter pathname={window.location.pathname} pageData={readPageData()} />
+      <ClientRouter pathname={window.location.pathname} pageData={readPageData()} />
     </ErrorBoundary>
   </StrictMode>
 );

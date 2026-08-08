@@ -3,6 +3,8 @@
 /dist/
 /server-dist/
 /coverage/
+/playwright-report/
+/test-results/
 *.tsbuildinfo
 
 # Environnement — seul le modèle documenté est versionné

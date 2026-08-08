@@ -27,7 +27,7 @@ export function App({
         </a>
       </header>
 
-      <main id="contenu">
+      <main id="contenu" tabIndex={-1}>
         <section className="hero" id="accueil">
           <div className="hero__copy">
             <p className="eyebrow">Créateur curieux · France</p>
