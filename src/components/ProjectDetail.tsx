@@ -4,6 +4,7 @@ import type {
   ProjectDetails,
   ProjectKnownIssue,
   ProjectMedia,
+  ProjectRelease,
 } from "../types/project-details";
 import { ProjectDetailSkeleton, ProjectsUnavailable, StaleNotice } from "./ProjectStates";
 
@@ -16,6 +17,14 @@ function formatDate(value: string): string {
 
 function formatNumber(value: number): string {
   return new Intl.NumberFormat("fr-FR").format(value);
+}
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${formatNumber(bytes)} o`;
+  if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} Ko`;
+  }
+  return `${(bytes / 1024 / 1024).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} Mo`;
 }
 
 function repositorySectionUrl(repositoryUrl: string, section: string): string {
@@ -91,6 +100,45 @@ function KnownIssue({ issue }: { readonly issue: ProjectKnownIssue }) {
   );
 }
 
+function ReleaseCard({ release }: { readonly release: ProjectRelease }) {
+  return (
+    <div className="release-card">
+      <div className="release-card__meta">
+        <span>{release.tagName}</span>
+        {release.prerelease ? <span>Préversion</span> : null}
+        <time dateTime={release.publishedAt}>{formatDate(release.publishedAt)}</time>
+        <span>par @{release.author.login}</span>
+      </div>
+      {release.notesHtml ? (
+        <div
+          className="release-notes"
+          dangerouslySetInnerHTML={{ __html: release.notesHtml }}
+        />
+      ) : (
+        <p>Aucune note de version n’a été publiée.</p>
+      )}
+      {release.assets.length ? (
+        <ul className="release-assets" aria-label={`Téléchargements de ${release.name}`}>
+          {release.assets.map((asset) => (
+            <li key={asset.url}>
+              <ExternalLink href={asset.url}>{asset.name}</ExternalLink>
+              <span>
+                {formatFileSize(asset.size)} · {formatNumber(asset.downloadCount)}{" "}
+                téléchargement
+                {asset.downloadCount > 1 ? "s" : ""}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="resource-actions">
+        <ExternalLink href={release.url}>Voir la version sur GitHub</ExternalLink>
+        <ExternalLink href={release.author.profileUrl}>Voir l’auteur</ExternalLink>
+      </div>
+    </div>
+  );
+}
+
 function ProjectPageContent({ project, synchronizedAt, freshness }: ProjectDetailData) {
   const totalLanguageBytes = project.languages.reduce(
     (total, language) => total + language.bytes,
@@ -109,13 +157,17 @@ function ProjectPageContent({ project, synchronizedAt, freshness }: ProjectDetai
   const hasRoadmap = Boolean(project.roadmap?.length);
   const hasKnownIssues = Boolean(project.knownIssues?.length);
   const hasRelatedProjects = Boolean(project.relatedProjects?.length);
+  const releases = project.releases ?? [];
+  const latestRelease = releases[0];
+  const previousReleases = releases.slice(1);
+  const hasReleaseSection = project.releaseStatus !== undefined;
 
   const sectionLinks = [
     hasPresentation ? { href: "#presentation", label: "Présentation" } : null,
     hasFeatures ? { href: "#fonctionnalites", label: "Fonctionnalités" } : null,
     hasMedia ? { href: "#apercu", label: "Aperçu" } : null,
     hasTechnologies ? { href: "#technologies", label: "Technologies" } : null,
-    project.latestRelease ? { href: "#version", label: "Dernière version" } : null,
+    hasReleaseSection ? { href: "#version", label: "Versions" } : null,
     hasInstallation ? { href: "#installation", label: "Installation" } : null,
     { href: "#activite", label: "Activité" },
     { href: "#ressources", label: "Ressources" },
@@ -253,36 +305,43 @@ function ProjectPageContent({ project, synchronizedAt, freshness }: ProjectDetai
         </section>
       ) : null}
 
-      {project.latestRelease ? (
-        <section
-          className="project-section project-section--split"
-          id="version"
-          aria-labelledby="release-title"
-        >
+      {hasReleaseSection ? (
+        <section className="project-section" id="version" aria-labelledby="release-title">
           <div className="project-section__heading">
-            <p className="eyebrow">Dernière version</p>
-            <h2 id="release-title">{project.latestRelease.name}</h2>
+            <p className="eyebrow">Versions et patchnotes</p>
+            <h2 id="release-title">
+              {latestRelease ? latestRelease.name : "Historique GitHub."}
+            </h2>
           </div>
-          <div className="release-card">
-            <div className="release-card__meta">
-              <span>{project.latestRelease.tagName}</span>
-              {project.latestRelease.prerelease ? <span>Préversion</span> : null}
-              <time dateTime={project.latestRelease.publishedAt}>
-                {formatDate(project.latestRelease.publishedAt)}
-              </time>
-            </div>
-            <p>{project.latestRelease.summary}</p>
-            <div className="resource-actions">
-              <ExternalLink href={project.latestRelease.url}>
-                Lire les changements
-              </ExternalLink>
-              {project.latestRelease.downloadUrl ? (
-                <ExternalLink href={project.latestRelease.downloadUrl}>
-                  Télécharger
-                </ExternalLink>
-              ) : null}
-            </div>
-          </div>
+          {latestRelease ? <ReleaseCard release={latestRelease} /> : null}
+          {project.releaseStatus === "tags_only" ? (
+            <p className="github-state">
+              Ce dépôt utilise des tags sans publier de release GitHub.
+            </p>
+          ) : null}
+          {project.releaseStatus === "none" ? (
+            <p className="github-state">Aucune version GitHub publiée pour le moment.</p>
+          ) : null}
+          {project.releaseStatus === "unavailable" ? (
+            <p className="github-state" role="status">
+              Les versions sont temporairement indisponibles. Le reste de la fiche reste
+              accessible.
+            </p>
+          ) : null}
+          {previousReleases.length ? (
+            <details className="release-history">
+              <summary>
+                Afficher {formatNumber(previousReleases.length)} version
+                {previousReleases.length > 1 ? "s" : ""} précédente
+                {previousReleases.length > 1 ? "s" : ""}
+              </summary>
+              <div className="release-history__items">
+                {previousReleases.map((release) => (
+                  <ReleaseCard key={release.id} release={release} />
+                ))}
+              </div>
+            </details>
+          ) : null}
         </section>
       ) : null}
 
@@ -366,6 +425,28 @@ function ProjectPageContent({ project, synchronizedAt, freshness }: ProjectDetai
             </div>
           ) : null}
         </div>
+        {project.recentActivity?.length ? (
+          <div className="recent-activity">
+            <h3>Activité récente</h3>
+            <ol>
+              {project.recentActivity.map((activity) => (
+                <li key={activity.id}>
+                  <ExternalLink href={activity.url}>{activity.label}</ExternalLink>
+                  <span>
+                    par{" "}
+                    <ExternalLink href={activity.actorUrl}>
+                      @{activity.actor}
+                    </ExternalLink>{" "}
+                    ·{" "}
+                    <time dateTime={activity.occurredAt}>
+                      {formatDate(activity.occurredAt)}
+                    </time>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : null}
       </section>
 
       <section

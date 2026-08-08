@@ -1,4 +1,5 @@
 import type { ProjectSummary } from "../src/types/api";
+import type { ProjectDetails } from "../src/types/project-details";
 import type { ProjectPresentationPolicy } from "../src/content/project-presentation";
 
 export interface ProjectCatalogResult {
@@ -9,6 +10,18 @@ export interface ProjectCatalogResult {
 
 export interface ProjectCatalog {
   readonly listProjects: () => Promise<ProjectCatalogResult>;
+  readonly getProjectDetails?: (
+    project: ProjectSummary,
+  ) => Promise<
+    Pick<
+      ProjectDetails,
+      | "releaseStatus"
+      | "releases"
+      | "recentActivity"
+      | "githubDetailsSynchronizedAt"
+      | "githubDetailsFreshness"
+    >
+  >;
 }
 
 export function findProject(

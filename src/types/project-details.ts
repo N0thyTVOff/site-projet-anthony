@@ -22,14 +22,39 @@ export interface ProjectVideo {
 
 export type ProjectMedia = ProjectImage | ProjectVideo;
 
-export interface ProjectReleasePreview {
+export interface ProjectReleaseAsset {
+  readonly name: string;
+  readonly url: string;
+  readonly size: number;
+  readonly downloadCount: number;
+}
+
+export interface ProjectReleaseAuthor {
+  readonly login: string;
+  readonly profileUrl: string;
+}
+
+export interface ProjectRelease {
+  readonly id: number;
   readonly name: string;
   readonly tagName: string;
   readonly publishedAt: string;
-  readonly summary: string;
+  readonly notesHtml: string;
   readonly url: string;
   readonly prerelease: boolean;
-  readonly downloadUrl?: string;
+  readonly author: ProjectReleaseAuthor;
+  readonly assets: readonly ProjectReleaseAsset[];
+}
+
+export type ProjectReleaseStatus = "published" | "tags_only" | "none" | "unavailable";
+
+export interface ProjectActivity {
+  readonly id: string;
+  readonly label: string;
+  readonly occurredAt: string;
+  readonly actor: string;
+  readonly actorUrl: string;
+  readonly url: string;
 }
 
 export interface ProjectInstallation {
@@ -68,7 +93,11 @@ export interface ProjectDetails extends ProjectSummary {
   readonly overview?: string;
   readonly features?: readonly ProjectFeature[];
   readonly media?: readonly ProjectMedia[];
-  readonly latestRelease?: ProjectReleasePreview;
+  readonly releaseStatus?: ProjectReleaseStatus;
+  readonly releases?: readonly ProjectRelease[];
+  readonly recentActivity?: readonly ProjectActivity[];
+  readonly githubDetailsSynchronizedAt?: string;
+  readonly githubDetailsFreshness?: "fresh" | "stale";
   readonly installation?: ProjectInstallation;
   readonly contributors?: readonly ProjectContributor[];
   readonly roadmap?: readonly ProjectRoadmapItem[];

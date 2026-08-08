@@ -71,6 +71,13 @@ describe("application server", () => {
       synchronizedAt: "2026-08-08T00:00:00.000Z",
       freshness: "fresh",
     }),
+    getProjectDetails: async () => ({
+      releaseStatus: "none",
+      releases: [],
+      recentActivity: [],
+      githubDetailsSynchronizedAt: "2026-08-08T00:01:00.000Z",
+      githubDetailsFreshness: "fresh",
+    }),
   };
 
   beforeAll(async () => {
@@ -144,9 +151,12 @@ describe("application server", () => {
     });
 
     const detailResponse = await fetch(`${origin}/api/projects/PREPATRACK`);
-    const detailPayload = (await detailResponse.json()) as { data: { name: string } };
+    const detailPayload = (await detailResponse.json()) as {
+      data: { name: string; releaseStatus: string };
+    };
     expect(detailResponse.status).toBe(200);
     expect(detailPayload.data.name).toBe("PrepaTrack");
+    expect(detailPayload.data.releaseStatus).toBe("none");
   });
 
   it("normalise les erreurs API", async () => {

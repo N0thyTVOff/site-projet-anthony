@@ -802,6 +802,61 @@ h2 {
 .release-card__meta span {
   color: var(--cyan);
 }
+.release-notes {
+  overflow-wrap: anywhere;
+}
+.release-notes pre {
+  overflow-x: auto;
+  padding: 1rem;
+  background: #030914;
+}
+.release-notes a,
+.release-assets a,
+.recent-activity a {
+  color: var(--amber);
+}
+.release-assets,
+.recent-activity ol {
+  display: grid;
+  gap: 0.8rem;
+  padding: 0;
+  list-style: none;
+}
+.release-assets li,
+.recent-activity li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.release-assets span,
+.recent-activity span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.release-history,
+.github-state,
+.recent-activity {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.release-history summary {
+  color: var(--cyan);
+  cursor: pointer;
+  font-weight: 700;
+}
+.release-history__items {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.recent-activity h3 {
+  margin-top: 0;
+}
 .resource-actions {
   display: flex;
   flex-wrap: wrap;

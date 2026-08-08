@@ -2,6 +2,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 import { GitHubProjectCatalog } from "./service";
+import { projectFixture } from "../../src/test/project-fixture";
 
 function repository(name: string, overrides: Record<string, unknown> = {}) {
   return {
@@ -43,6 +44,65 @@ function catalog(fetchImplementation: typeof fetch, now: () => number) {
 }
 
 describe("GitHub project catalog", () => {
+  it("actualise les versions après le cache court avec des requêtes conditionnelles", async () => {
+    let currentTime = 1_800_000_000_000;
+    let version = "v1.0.0";
+    const conditionalHeaders: string[] = [];
+    const fetchImplementation = vi.fn<typeof fetch>(async (input, init) => {
+      const url = input.toString();
+      const headers = init?.headers as Record<string, string>;
+      if (headers["If-None-Match"]) conditionalHeaders.push(headers["If-None-Match"]);
+      if (url.includes("/events?")) {
+        return new Response(JSON.stringify([]), { headers: { ETag: '"events"' } });
+      }
+      return new Response(
+        JSON.stringify([
+          {
+            id: version === "v1.0.0" ? 1 : 2,
+            name: version,
+            tag_name: version,
+            published_at:
+              version === "v1.0.0" ? "2026-08-07T00:00:00Z" : "2026-08-08T00:00:00Z",
+            html_url: `https://github.com/N0thyTVOff/PrepaTrack/releases/tag/${version}`,
+            draft: false,
+            prerelease: false,
+            body: "Notes",
+            author: { login: "N0thyTVOff", html_url: "https://github.com/N0thyTVOff" },
+            assets: [],
+          },
+        ]),
+        { headers: { ETag: `"${version}"` } },
+      );
+    });
+    const projectCatalog = catalog(fetchImplementation, () => currentTime);
+    const project = projectFixture();
+    expect((await projectCatalog.getProjectDetails(project)).releases?.[0]?.tagName).toBe(
+      "v1.0.0",
+    );
+    expect(fetchImplementation).toHaveBeenCalledTimes(2);
+    await projectCatalog.getProjectDetails(project);
+    expect(fetchImplementation).toHaveBeenCalledTimes(2);
+    version = "v1.1.0";
+    currentTime += 120_001;
+    expect((await projectCatalog.getProjectDetails(project)).releases?.[0]?.tagName).toBe(
+      "v1.1.0",
+    );
+    expect(conditionalHeaders).toEqual(['"v1.0.0"', '"events"']);
+  });
+
+  it("n’empêche pas la fiche de fonctionner quand les releases échouent", async () => {
+    const fetchImplementation = vi.fn<typeof fetch>(async (input) =>
+      input.toString().includes("/events?")
+        ? new Response(JSON.stringify([]))
+        : new Response(null, { status: 500 }),
+    );
+    await expect(
+      catalog(fetchImplementation, () => 1_800_000_000_000).getProjectDetails(
+        projectFixture(),
+      ),
+    ).resolves.toMatchObject({ releaseStatus: "unavailable", releases: [] });
+  });
+
   it("parcourt les pages et enrichit les dépôts séquentiellement", async () => {
     let activeRequests = 0;
     let maximumActiveRequests = 0;

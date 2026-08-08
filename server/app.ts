@@ -5,6 +5,7 @@ import { extname, isAbsolute, relative, resolve, sep } from "node:path";
 import type { RenderResult } from "../src/entry-server";
 import { projectPresentationPolicy } from "../src/content/project-presentation";
 import type { PageData } from "../src/types/page";
+import type { ProjectDetails } from "../src/types/project-details";
 import type {
   ApiErrorResponse,
   ApiSuccess,
@@ -245,6 +246,23 @@ function requestMethodAllowed(method: string): boolean {
   return method === "GET" || method === "HEAD";
 }
 
+async function enrichProject(
+  catalog: ProjectCatalog,
+  project: ProjectSummary,
+): Promise<ProjectDetails> {
+  if (!catalog.getProjectDetails) return project;
+  try {
+    return { ...project, ...(await catalog.getProjectDetails(project)) };
+  } catch {
+    return {
+      ...project,
+      releaseStatus: "unavailable",
+      releases: [],
+      recentActivity: [],
+    };
+  }
+}
+
 function serializePageData(pageData: PageData): string {
   const json = JSON.stringify(pageData)
     .replaceAll("<", "\\u003c")
@@ -359,7 +377,12 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestLis
             return;
           }
 
-          sendJson(response, 200, apiSuccess(project, catalog), method);
+          sendJson(
+            response,
+            200,
+            apiSuccess(await enrichProject(options.projectCatalog, project), catalog),
+            method,
+          );
           return;
         }
 
@@ -406,6 +429,12 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestLis
             }
             pageData = resolution.pageData;
             pageStatus = resolution.status;
+            if (pageData.kind === "project") {
+              pageData = {
+                ...pageData,
+                project: await enrichProject(options.projectCatalog, pageData.project),
+              };
+            }
           } catch (error) {
             if (!(error instanceof GitHubServiceError)) throw error;
             pageData = {

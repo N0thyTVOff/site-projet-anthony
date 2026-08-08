@@ -63,8 +63,11 @@ l’activité, la licence et les liens GitHub.
 `ProjectDetails` étend ce socle avec des sections strictement optionnelles : présentation
 éditoriale, fonctionnalités, images ou vidéos sous-titrées, dernière version, installation,
 compatibilité, contributeurs, feuille de route, problèmes connus et projets liés. Le composant
-`ProjectDetail` n’affiche une section que lorsqu’elle contient une donnée utilisable. Ce découpage
-permet à l’issue #20 d’ajouter les releases et à l’issue #21 d’ajouter le contenu éditorial sans
+`ProjectDetail` n’affiche une section que lorsqu’elle contient une donnée utilisable.
+
+L’enrichissement à la demande ajoute les releases, patchnotes nettoyées, assets et événements
+récents uniquement sur une fiche projet. Il possède son propre cache court et ses pannes restent
+isolées du catalogue. Le même modèle extensible permet à l’issue #21 d’ajouter le contenu éditorial sans
 créer un composant différent par dépôt.
 
 Les liens externes annoncent l’ouverture d’un nouvel onglet, les vidéos exigent une piste de

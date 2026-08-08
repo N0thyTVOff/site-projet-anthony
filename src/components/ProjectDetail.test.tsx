@@ -33,16 +33,55 @@ const richProject: ProjectDetails = {
       captionsUrl: "https://videos.example.com/prepatrack-fr.vtt",
     },
   ],
-  latestRelease: {
-    name: "Version 1.2.0",
-    tagName: "v1.2.0",
-    publishedAt: "2026-08-07T12:00:00.000Z",
-    summary: "Amélioration du suivi hors ligne et corrections d’accessibilité.",
-    url: "https://github.com/N0thyTVOff/PrepaTrack/releases/tag/v1.2.0",
-    prerelease: false,
-    downloadUrl:
-      "https://github.com/N0thyTVOff/PrepaTrack/releases/download/v1.2.0/app.zip",
-  },
+  releaseStatus: "published",
+  releases: [
+    {
+      id: 12,
+      name: "Version 1.2.0",
+      tagName: "v1.2.0",
+      publishedAt: "2026-08-07T12:00:00.000Z",
+      notesHtml:
+        "<p>Amélioration du suivi hors ligne et corrections d’accessibilité.</p>",
+      url: "https://github.com/N0thyTVOff/PrepaTrack/releases/tag/v1.2.0",
+      prerelease: false,
+      author: {
+        login: "N0thyTVOff",
+        profileUrl: "https://github.com/N0thyTVOff",
+      },
+      assets: [
+        {
+          name: "app.zip",
+          url: "https://github.com/N0thyTVOff/PrepaTrack/releases/download/v1.2.0/app.zip",
+          size: 2048,
+          downloadCount: 4,
+        },
+      ],
+    },
+    {
+      id: 11,
+      name: "Version 1.1.0",
+      tagName: "v1.1.0-beta.1",
+      publishedAt: "2026-08-01T12:00:00.000Z",
+      notesHtml: "<p>Première préversion publique.</p>",
+      url: "https://github.com/N0thyTVOff/PrepaTrack/releases/tag/v1.1.0-beta.1",
+      prerelease: true,
+      author: {
+        login: "N0thyTVOff",
+        profileUrl: "https://github.com/N0thyTVOff",
+      },
+      assets: [],
+    },
+  ],
+  recentActivity: [
+    {
+      id: "event-1",
+      label: "2 commits publiés",
+      occurredAt: "2026-08-08T12:00:00.000Z",
+      actor: "N0thyTVOff",
+      actorUrl: "https://github.com/N0thyTVOff",
+      url: "https://github.com/N0thyTVOff/PrepaTrack",
+    },
+  ],
   installation: {
     command: "npm install && npm run dev",
     steps: ["Installer Node.js.", "Lancer la commande dans le dépôt."],
@@ -92,10 +131,13 @@ describe("ProjectDetail", () => {
     ).toBeVisible();
     expect(screen.getByLabelText("Démonstration de PrepaTrack")).toBeVisible();
     expect(screen.getByRole("heading", { name: "Version 1.2.0" })).toBeVisible();
+    expect(screen.getByRole("link", { name: /app.zip/i })).toBeVisible();
+    expect(screen.getByText(/Afficher 1 version précédente/i)).toBeVisible();
+    expect(screen.getByText("2 commits publiés")).toBeVisible();
     expect(screen.getByLabelText("Commande d’installation")).toHaveTextContent(
       "npm install",
     );
-    expect(screen.getByText("@N0thyTVOff")).toBeVisible();
+    expect(screen.getAllByText("@N0thyTVOff").length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: "Feuille de route" })).toBeVisible();
     expect(screen.getByRole("link", { name: /Codex Manager/i })).toHaveAttribute(
       "href",
@@ -135,6 +177,19 @@ describe("ProjectDetail", () => {
       screen.queryByRole("link", { name: /Visiter la démonstration/ }),
     ).not.toBeInTheDocument();
     expect(screen.getByText("Catalogue synchronisé le")).toBeVisible();
+  });
+
+  it.each([
+    ["tags_only", "utilise des tags sans publier de release"],
+    ["none", "Aucune version GitHub publiée"],
+    ["unavailable", "versions sont temporairement indisponibles"],
+  ] as const)("affiche l’état de version %s", (releaseStatus, message) => {
+    render(
+      <ProjectDetailPreview
+        project={{ ...projectFixture(), releaseStatus, releases: [] }}
+      />,
+    );
+    expect(screen.getByText(new RegExp(message, "i"))).toBeVisible();
   });
 
   it.each([

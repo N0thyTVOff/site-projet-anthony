@@ -93,8 +93,22 @@ restent publics sur GitHub.
 
 ## `GET /api/projects/:slug`
 
-Renvoie le même résumé pour un projet. Le slug est comparé sans tenir compte de la casse. Un
-projet absent produit un statut `404` et le code `PROJECT_NOT_FOUND`.
+Renvoie le résumé enrichi à la demande avec `releaseStatus`, `releases`, `recentActivity`,
+`githubDetailsSynchronizedAt` et `githubDetailsFreshness`. Chaque release publiée contient son
+tag, sa date, son auteur, ses notes Markdown déjà converties en HTML nettoyé et ses fichiers
+validés avec taille et nombre de téléchargements. Les brouillons ne sont jamais exposés.
+
+`releaseStatus` distingue `published`, `tags_only`, `none` et `unavailable`. Une panne de
+l’endpoint des releases ne fait donc pas échouer la réponse du projet : le statut devient
+`unavailable` et les autres données restent utilisables. L’activité est limitée aux événements
+publics récents utiles à la fiche, sans reproduire tout le journal GitHub.
+
+Ces données détaillées utilisent un cache serveur court de deux minutes puis des requêtes
+conditionnelles GitHub. Une nouvelle release devient ainsi visible sans nouveau déploiement après
+expiration du cache.
+
+Le slug est comparé sans tenir compte de la casse. Un projet absent produit un statut `404` et le
+code `PROJECT_NOT_FOUND`.
 Un projet exclu applique la même réponse afin de ne pas créer de différence observable entre un
 dépôt absent et un dépôt volontairement non présenté.
 
