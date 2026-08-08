@@ -15,6 +15,12 @@ mkdir -p "$app_root/releases/v0.1.0-aaaaaaaaaaaa" "$public_root" "$node_bin" \
   "$fixture/dist" "$fixture/server-dist" "$fixture/scripts"
 ln -s "releases/v0.1.0-aaaaaaaaaaaa" "$app_root/current"
 
+mkdir -p "$public_root/.well-known"
+printf 'PassengerEnabled on\n' > "$public_root/.htaccess"
+printf 'challenge\n' > "$public_root/.well-known/acme-token"
+printf 'ancien client\n' > "$public_root/index.html"
+printf 'à supprimer\n' > "$public_root/obsolete.html"
+
 printf '<!doctype html>\n' > "$fixture/dist/index.html"
 printf 'export {};\n' > "$fixture/server-dist/index.js"
 printf '{"name":"fixture","version":"1.0.0"}\n' > "$fixture/package.json"
@@ -79,6 +85,11 @@ DEPLOY_HOME_PREFIX="$test_root/home" CURL_COMMAND="$fake_curl" \
 [[ $(readlink "$app_root/current") == "releases/v0.2.0-bbbbbbbbbbbb" ]]
 [[ -f "$app_root/tmp/restart.txt" ]]
 [[ -d "$app_root/shared/cache" && -d "$app_root/shared/logs" ]]
+cmp "$fixture/dist/index.html" "$public_root/index.html"
+[[ ! -e "$public_root/obsolete.html" ]]
+grep -Fxq 'PassengerEnabled on' "$public_root/.htaccess"
+grep -Fxq 'challenge' "$public_root/.well-known/acme-token"
+successful_public_index=$(cat "$public_root/index.html")
 
 fake_failure="$test_root/curl-failure"
 cat > "$fake_failure" <<'CURL'
@@ -90,6 +101,7 @@ exec "$(dirname "$0")/curl-success" "$@"
 CURL
 chmod 750 "$fake_failure"
 
+printf '<!doctype html><title>release en panne</title>\n' > "$fixture/dist/index.html"
 archive=$(create_archive "v0.3.0-cccccccccccc")
 if DEPLOY_HOME_PREFIX="$test_root/home" DEPLOY_HEALTH_RETRIES=1 \
   DEPLOY_HEALTH_DELAY_SECONDS=0 CURRENT_LINK="$app_root/current" \
@@ -103,4 +115,7 @@ then
 fi
 
 [[ $(readlink "$app_root/current") == "releases/v0.2.0-bbbbbbbbbbbb" ]]
+[[ $(cat "$public_root/index.html") == "$successful_public_index" ]]
+grep -Fxq 'PassengerEnabled on' "$public_root/.htaccess"
+grep -Fxq 'challenge' "$public_root/.well-known/acme-token"
 echo "Activation atomique et retour arrière Passenger validés."

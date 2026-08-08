@@ -111,10 +111,12 @@ Sur le serveur, le script :
 2. impose Node.js 22.18 ou supérieur ;
 3. installe exactement le lockfile avec `npm ci --omit=dev` ;
 4. déplace la release terminée dans `releases/` ;
-5. mémorise la cible actuelle et remplace atomiquement le lien `current` ;
-6. touche `tmp/restart.txt` seulement à ce moment ;
+5. sauvegarde les fichiers applicatifs du document root en préservant `.htaccess` et
+   `.well-known/` ;
+6. remplace atomiquement le lien `current`, redémarre Passenger puis synchronise le client de la
+   release active dans le document root ;
 7. contrôle l’accueil, une fiche projet, `/api/health` et la redirection HTTPS ;
-8. restaure le lien précédent et redémarre Passenger si un contrôle échoue.
+8. restaure à la fois le lien précédent et le client public précédent si un contrôle échoue.
 
 L’autorisation IP et la clé SSH du runner sont supprimées avec `if: always()`, y compris lorsqu’une
 installation, une activation ou un contrôle échoue.
@@ -150,9 +152,11 @@ découverte plus tard :
 1. choisir une cible existante sous `releases/` et vérifier qu’elle n’est pas la release fautive ;
 2. créer un nouveau lien symbolique temporaire vers cette cible ;
 3. remplacer atomiquement `current` avec `mv -T` ;
-4. toucher `tmp/restart.txt` ;
-5. exécuter `scripts/verify-production.sh` avec l’origine et le chemin projet ;
-6. conserver la release fautive et les journaux jusqu’à la fin du diagnostic.
+4. synchroniser le dossier `dist/` de cette cible dans le document root avec `rsync --delete`, en
+   excluant `.htaccess` et `.well-known/` ;
+5. toucher `tmp/restart.txt` ;
+6. exécuter `scripts/verify-production.sh` avec l’origine et le chemin projet ;
+7. conserver la release fautive et les journaux jusqu’à la fin du diagnostic.
 
 Pour annuler entièrement la première bascule, arrêter l’application dans cPanel, restaurer le
 `.htaccess` sauvegardé du document root et vérifier HTTPS avant de remettre

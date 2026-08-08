@@ -17,10 +17,12 @@ health_delay_seconds=${DEPLOY_HEALTH_DELAY_SECONDS:-5}
 
 incoming_directory=""
 release_directory=""
+public_backup_directory=""
 previous_target=""
 activated=false
 healthy=false
 archive_owned=false
+public_sync_started=false
 
 fail() {
   echo "$1" >&2
@@ -45,6 +47,12 @@ rollback() {
   fi
 
   echo "Contrôle en échec : restauration de la release précédente." >&2
+  if [[ "$public_sync_started" == true && -d "$public_backup_directory" ]]; then
+    rsync --archive --delete \
+      --exclude='.htaccess' \
+      --exclude='.well-known/' \
+      "$public_backup_directory/" "$public_root/"
+  fi
   switch_current "$previous_target"
   restart_passenger
 
@@ -59,6 +67,9 @@ cleanup() {
   rollback
   if [[ -n "$incoming_directory" && -d "$incoming_directory" ]]; then
     rm -rf -- "$incoming_directory"
+  fi
+  if [[ -n "$public_backup_directory" && -d "$public_backup_directory" ]]; then
+    rm -rf -- "$public_backup_directory"
   fi
   if [[ "$archive_owned" == true ]]; then
     rm -f -- "$archive_path" "$checksum_path"
@@ -89,6 +100,7 @@ trap 'exit 1' HUP INT TERM
 [[ "$checksum_path" == "$archive_path.sha256" ]] || fail "Somme de contrôle inattendue."
 archive_owned=true
 [[ -x "$node_bin_dir/node" && -x "$node_bin_dir/npm" ]] || fail "Runtime Node.js 22 introuvable."
+command -v rsync >/dev/null 2>&1 || fail "rsync est requis pour synchroniser le client public."
 [[ "$health_retries" =~ ^[1-9][0-9]*$ && "$health_delay_seconds" =~ ^[0-9]+$ ]] || \
   fail "Configuration des contrôles de santé invalide."
 
@@ -148,9 +160,24 @@ previous_target=$(readlink "$app_root/current")
 [[ "$previous_target" == releases/* && -d "$app_root/$previous_target" ]] || \
   fail "Le lien current ne désigne pas une release restaurable."
 
+public_backup_directory="$app_root/incoming/.public-backup-$release_id-$$"
+mkdir -m 750 "$public_backup_directory"
+rsync --archive \
+  --exclude='.htaccess' \
+  --exclude='.well-known/' \
+  "$public_root/" "$public_backup_directory/"
+
 switch_current "releases/$release_id"
 activated=true
 restart_passenger
+
+public_sync_started=true
+rsync --archive --delete \
+  --exclude='.htaccess' \
+  --exclude='.well-known/' \
+  "$release_directory/dist/" "$public_root/"
+cmp "$release_directory/dist/index.html" "$public_root/index.html" >/dev/null || \
+  fail "Le document root ne sert pas le client de la release active."
 
 verify_script="$release_directory/scripts/verify-production.sh"
 for (( attempt = 1; attempt <= health_retries; attempt += 1 )); do
