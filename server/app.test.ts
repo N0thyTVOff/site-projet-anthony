@@ -12,7 +12,7 @@ import type { Logger } from "./logger";
 import type { ProjectCatalog } from "./projects";
 
 const template =
-  '<!doctype html><html lang="fr"><body><div id="root"><!--app-html--></div><!--page-data--></body></html>';
+  '<!doctype html><html lang="fr"><head><!--page-head--></head><body><div id="root"><!--app-html--></div><!--page-data--></body></html>';
 
 function listen(server: Server): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -93,6 +93,7 @@ describe("application server", () => {
       port: 3000,
       clientDirectory,
       production: false,
+      canonicalOrigin: "https://aviani.powernode.fr",
       github: {
         owner: "N0thyTVOff",
         cacheTtlMs: 300_000,
@@ -198,6 +199,22 @@ describe("application server", () => {
     const publicFile = await fetch(`${origin}/robots.txt`);
     expect(publicFile.status).toBe(200);
     expect(publicFile.headers.get("cache-control")).toBe("public, max-age=3600");
+    await expect(publicFile.text()).resolves.toContain(
+      "Sitemap: https://aviani.powernode.fr/sitemap.xml",
+    );
+
+    const sitemap = await fetch(`${origin}/sitemap.xml`);
+    expect(sitemap.status).toBe(200);
+    expect(sitemap.headers.get("content-type")).toContain("application/xml");
+    const sitemapBody = await sitemap.text();
+    expect(sitemapBody).toContain("https://aviani.powernode.fr/projets/prepatrack");
+    expect(sitemapBody).toContain("2026-08-08T00:00:00.000Z");
+
+    const socialImage = await fetch(`${origin}/social/projects/prepatrack.png`);
+    expect(socialImage.status).toBe(200);
+    expect(socialImage.headers.get("content-type")).toContain("image/png");
+    const socialImageBytes = new Uint8Array(await socialImage.arrayBuffer());
+    expect(new TextDecoder().decode(socialImageBytes.slice(1, 4))).toBe("PNG");
 
     const hiddenFile = await fetch(`${origin}/.env`);
     expect(hiddenFile.status).toBe(404);
@@ -208,13 +225,62 @@ describe("application server", () => {
   it("rend les pages et conserve leur statut HTTP", async () => {
     const page = await fetch(`${origin}/projets/prepatrack`);
     expect(page.status).toBe(200);
-    expect(await page.text()).toContain("Page /projets/prepatrack");
+    const pageBody = await page.text();
+    expect(pageBody).toContain("Page /projets/prepatrack");
+    expect(pageBody).toContain("<title>PrepaTrack — projet d’Anthony Viani</title>");
+    expect(pageBody).toContain(
+      '<link rel="canonical" href="https://aviani.powernode.fr/projets/prepatrack"',
+    );
+    expect(pageBody).toContain('"@type":"SoftwareSourceCode"');
     expect(page.headers.get("cache-control")).toBe("no-cache");
     expect(await (await fetch(`${origin}/projets`)).text()).toContain('id="page-data"');
 
     const missingPage = await fetch(`${origin}/absente`);
     expect(missingPage.status).toBe(404);
-    expect(await missingPage.text()).toContain("Page /absente");
+    expect(missingPage.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    const missingBody = await missingPage.text();
+    expect(missingBody).toContain("Page /absente");
+    expect(missingBody).toContain('content="noindex, nofollow"');
+  });
+
+  it("redirige HTTP et www vers l’origine canonique en production", async () => {
+    const canonicalServer = createServer(
+      createRequestHandler({
+        config: {
+          host: "127.0.0.1",
+          port: 3000,
+          clientDirectory,
+          production: true,
+          canonicalOrigin: "https://aviani.powernode.fr",
+          github: {
+            owner: "N0thyTVOff",
+            token: "test-token",
+            cacheTtlMs: 300_000,
+            requestTimeoutMs: 10_000,
+          },
+        },
+        template,
+        projectCatalog,
+        logger: testLogger,
+        renderPage: () => ({ html: "", status: 200 }),
+      }),
+    );
+    const canonicalTestOrigin = await listen(canonicalServer);
+    try {
+      const response = await fetch(`${canonicalTestOrigin}/projets?source=test`, {
+        redirect: "manual",
+        headers: {
+          "x-forwarded-host": "www.aviani.powernode.fr",
+          "x-forwarded-proto": "http",
+        },
+      });
+      expect(response.status).toBe(308);
+      expect(response.headers.get("location")).toBe(
+        "https://aviani.powernode.fr/projets?source=test",
+      );
+    } finally {
+      await close(canonicalServer);
+    }
   });
 
   it("applique les redirections permanentes et les vraies 404 projet", async () => {
@@ -263,6 +329,7 @@ describe("application server", () => {
       port: 3000,
       clientDirectory,
       production: false,
+      canonicalOrigin: "https://aviani.powernode.fr",
       github: {
         owner: "N0thyTVOff",
         cacheTtlMs: 300_000,
@@ -302,6 +369,7 @@ describe("application server", () => {
       port: 3000,
       clientDirectory,
       production: false,
+      canonicalOrigin: "https://aviani.powernode.fr",
       github: {
         owner: "N0thyTVOff",
         cacheTtlMs: 300_000,
@@ -348,6 +416,7 @@ describe("application server", () => {
       port: 3000,
       clientDirectory,
       production: false,
+      canonicalOrigin: "https://aviani.powernode.fr",
       github: {
         owner: "N0thyTVOff",
         cacheTtlMs: 300_000,
@@ -379,6 +448,7 @@ describe("application server", () => {
       port: 3000,
       clientDirectory,
       production: false,
+      canonicalOrigin: "https://aviani.powernode.fr",
       github: {
         owner: "N0thyTVOff",
         cacheTtlMs: 300_000,
@@ -401,6 +471,7 @@ describe("application server", () => {
       port: 3000,
       clientDirectory,
       production: false,
+      canonicalOrigin: "https://aviani.powernode.fr",
       github: {
         owner: "N0thyTVOff",
         cacheTtlMs: 300_000,
@@ -415,5 +486,28 @@ describe("application server", () => {
         renderPage: () => ({ html: "", status: 200 }),
       }),
     ).toThrow("données d’hydratation");
+  });
+
+  it("exige le point d’injection des métadonnées SEO", () => {
+    const config: ServerConfig = {
+      host: "127.0.0.1",
+      port: 3000,
+      clientDirectory,
+      production: false,
+      canonicalOrigin: "https://aviani.powernode.fr",
+      github: {
+        owner: "N0thyTVOff",
+        cacheTtlMs: 300_000,
+        requestTimeoutMs: 10_000,
+      },
+    };
+    expect(() =>
+      createRequestHandler({
+        config,
+        template: '<div id="root"><!--app-html--></div><!--page-data-->',
+        projectCatalog,
+        renderPage: () => ({ html: "", status: 200 }),
+      }),
+    ).toThrow("métadonnées SEO");
   });
 });

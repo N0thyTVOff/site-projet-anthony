@@ -69,9 +69,35 @@ function ProjectSiteFooter() {
       <div className="footer-links">
         <a href="/projets">Tous les projets</a>
         <a href="https://github.com/N0thyTVOff">GitHub</a>
+        <a href="https://www.twitch.tv/anth_off">Twitch</a>
       </div>
       <p className="footer-note">© 2026 Anthony Viani · Construit avec curiosité.</p>
     </footer>
+  );
+}
+
+function Breadcrumbs({
+  items,
+}: {
+  readonly items: readonly {
+    readonly label: string;
+    readonly href?: string;
+  }[];
+}) {
+  return (
+    <nav className="breadcrumbs" aria-label="Fil d’Ariane">
+      <ol>
+        {items.map((item, index) => (
+          <li key={`${item.label}-${index.toString()}`}>
+            {item.href ? (
+              <a href={item.href}>{item.label}</a>
+            ) : (
+              <span aria-current="page">{item.label}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 
@@ -87,6 +113,7 @@ function CatalogPage({
       </a>
       <ProjectSiteHeader />
       <main id="contenu" className="catalog-page">
+        <Breadcrumbs items={[{ label: "Accueil", href: "/" }, { label: "Projets" }]} />
         <header className="catalog-page__header">
           <p className="eyebrow">Catalogue GitHub</p>
           <h1>Mes projets, du premier essai au produit utile.</h1>
@@ -116,9 +143,13 @@ function ProjectPage({
       </a>
       <ProjectSiteHeader />
       <main id="contenu" className="project-page">
-        <a className="back-link" href="/projets">
-          <span aria-hidden="true">←</span> Retour aux projets
-        </a>
+        <Breadcrumbs
+          items={[
+            { label: "Accueil", href: "/" },
+            { label: "Projets", href: "/projets" },
+            { label: initialData?.project.name ?? slug },
+          ]}
+        />
         <ProjectDetail slug={slug} initialData={initialData} />
       </main>
       <ProjectSiteFooter />
@@ -131,6 +162,9 @@ function NotFoundPage() {
     <div className="site-shell route-shell">
       <ProjectSiteHeader />
       <main className="catalog-state page-state" id="contenu">
+        <Breadcrumbs
+          items={[{ label: "Accueil", href: "/" }, { label: "Page introuvable" }]}
+        />
         <p className="eyebrow">Erreur 404</p>
         <h1>Cette page n’existe pas.</h1>
         <p>Le projet demandé est introuvable, privé, archivé ou non présenté.</p>

@@ -11,6 +11,7 @@ describe("server configuration", () => {
       port: 3000,
       clientDirectory: resolve("C:/application", "dist"),
       production: false,
+      canonicalOrigin: "https://aviani.powernode.fr",
       github: {
         owner: "N0thyTVOff",
         cacheTtlMs: 300_000,
@@ -26,6 +27,7 @@ describe("server configuration", () => {
           APP_HOST: " 0.0.0.0 ",
           APP_PORT: "8080",
           APP_CLIENT_DIR: "public-build",
+          APP_CANONICAL_ORIGIN: "https://www.example.fr",
           GITHUB_OWNER: "N0thyTVOff",
           GITHUB_API_TOKEN: "github-token-for-tests",
           GITHUB_CACHE_TTL_SECONDS: "60",
@@ -38,6 +40,7 @@ describe("server configuration", () => {
       port: 8080,
       clientDirectory: resolve("C:/application", "public-build"),
       production: true,
+      canonicalOrigin: "https://www.example.fr",
       github: {
         owner: "N0thyTVOff",
         token: "github-token-for-tests",
@@ -55,6 +58,17 @@ describe("server configuration", () => {
     expect(() => loadServerConfig({ APP_HOST: "invalid host" })).toThrow("APP_HOST");
     expect(() => loadServerConfig({ APP_CLIENT_DIR: "dist\0secret" })).toThrow(
       "APP_CLIENT_DIR",
+    );
+  });
+
+  it.each([
+    "http://aviani.powernode.fr",
+    "https://aviani.powernode.fr/chemin",
+    "https://user:secret@aviani.powernode.fr",
+    "origine-invalide",
+  ])("refuse l’origine canonique invalide %s", (origin) => {
+    expect(() => loadServerConfig({ APP_CANONICAL_ORIGIN: origin })).toThrow(
+      "APP_CANONICAL_ORIGIN",
     );
   });
 

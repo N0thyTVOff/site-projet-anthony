@@ -23,6 +23,12 @@ import {
   type ProjectCatalog,
   type ProjectCatalogResult,
 } from "./projects";
+import {
+  createProjectSocialImage,
+  createRobots,
+  createSeoDocument,
+  createSitemap,
+} from "./seo";
 
 interface RequestHandlerOptions {
   readonly config: ServerConfig;
@@ -247,6 +253,38 @@ function requestMethodAllowed(method: string): boolean {
   return method === "GET" || method === "HEAD";
 }
 
+function firstHeaderValue(
+  value: string | readonly string[] | undefined,
+): string | undefined {
+  const firstValue = Array.isArray(value) ? value[0] : value;
+  return firstValue?.split(",", 1)[0]?.trim();
+}
+
+function canonicalRedirectLocation(
+  request: IncomingMessage,
+  requestUrl: URL,
+  config: ServerConfig,
+): string | undefined {
+  if (!config.production) return undefined;
+  const canonicalOrigin = new URL(config.canonicalOrigin);
+  const forwardedProtocol = firstHeaderValue(request.headers["x-forwarded-proto"]);
+  const forwardedHost = firstHeaderValue(request.headers["x-forwarded-host"]);
+  const requestHost = forwardedHost ?? firstHeaderValue(request.headers.host);
+  const socketUsesTls =
+    "encrypted" in request.socket && request.socket.encrypted === true;
+  const requestProtocol = forwardedProtocol ?? (socketUsesTls ? "https" : "http");
+  if (
+    requestProtocol.toLocaleLowerCase("en") === "https" &&
+    requestHost?.toLocaleLowerCase("en") === canonicalOrigin.host.toLocaleLowerCase("en")
+  ) {
+    return undefined;
+  }
+  return new URL(
+    `${requestUrl.pathname}${requestUrl.search}`,
+    canonicalOrigin,
+  ).toString();
+}
+
 async function enrichProject(
   catalog: ProjectCatalog,
   project: ProjectSummary,
@@ -281,6 +319,9 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestLis
   if (!options.template.includes("<!--page-data-->")) {
     throw new Error("Le modèle HTML ne contient pas les données d’hydratation.");
   }
+  if (!options.template.includes("<!--page-head-->")) {
+    throw new Error("Le modèle HTML ne contient pas les métadonnées SEO.");
+  }
 
   const applicationLogger = options.logger ?? defaultLogger;
 
@@ -295,6 +336,18 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestLis
       try {
         const requestUrl = parseRequestUrl(request);
         pathname = requestUrl.pathname;
+
+        const canonicalLocation = canonicalRedirectLocation(
+          request,
+          requestUrl,
+          options.config,
+        );
+        if (canonicalLocation) {
+          response.setHeader("Location", canonicalLocation);
+          response.setHeader("Cache-Control", "public, max-age=3600");
+          sendBody(response, 308, "", method);
+          return;
+        }
 
         if (!requestMethodAllowed(method)) {
           response.setHeader("Allow", "GET, HEAD");
@@ -409,6 +462,65 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestLis
           return;
         }
 
+        if (pathname === "/robots.txt") {
+          response.setHeader("Content-Type", CONTENT_TYPES[".txt"]);
+          response.setHeader("Cache-Control", "public, max-age=3600");
+          sendBody(response, 200, createRobots(options.config.canonicalOrigin), method);
+          return;
+        }
+
+        if (pathname === "/sitemap.xml") {
+          const catalog = await options.projectCatalog.listProjects();
+          const projects = presentableProjects(
+            catalog.projects,
+            projectPresentationPolicy,
+          ).map((project) =>
+            mergeProjectEditorial(project, catalog.projects, projectPresentationPolicy),
+          );
+          response.setHeader("Content-Type", CONTENT_TYPES[".xml"]);
+          response.setHeader("Cache-Control", "public, max-age=300");
+          sendBody(
+            response,
+            200,
+            createSitemap(projects, options.config.canonicalOrigin),
+            method,
+          );
+          return;
+        }
+
+        const socialImageMatch = /^\/social\/projects\/([^/]+)\.png$/u.exec(pathname);
+        if (socialImageMatch) {
+          const encodedSlug = socialImageMatch[1];
+          let slug: string | undefined;
+          try {
+            slug = encodedSlug ? decodeURIComponent(encodedSlug) : undefined;
+          } catch {
+            slug = undefined;
+          }
+          const catalog = await options.projectCatalog.listProjects();
+          const project = slug
+            ? findProject(
+                slug,
+                presentableProjects(catalog.projects, projectPresentationPolicy),
+              )
+            : undefined;
+          if (!project) {
+            response.setHeader("Content-Type", CONTENT_TYPES[".txt"]);
+            response.setHeader("X-Robots-Tag", "noindex");
+            sendBody(response, 404, "Projet introuvable.", method);
+            return;
+          }
+          const projectDetails = mergeProjectEditorial(
+            project,
+            catalog.projects,
+            projectPresentationPolicy,
+          );
+          response.setHeader("Content-Type", "image/png");
+          response.setHeader("Cache-Control", "public, max-age=300");
+          sendBody(response, 200, await createProjectSocialImage(projectDetails), method);
+          return;
+        }
+
         if (
           pathname !== "/" &&
           (await serveStaticFile(
@@ -462,11 +574,14 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestLis
         }
 
         const renderedPage = options.renderPage(pathname, pageData, pageStatus);
+        const seo = createSeoDocument(pathname, pageData, options.config.canonicalOrigin);
         const html = options.template
+          .replace("<!--page-head-->", seo.head)
           .replace("<!--app-html-->", renderedPage.html)
           .replace("<!--page-data-->", serializePageData(pageData));
         response.setHeader("Content-Type", CONTENT_TYPES[".html"]);
         response.setHeader("Cache-Control", "no-cache");
+        if (!seo.indexable) response.setHeader("X-Robots-Tag", "noindex, nofollow");
         sendBody(response, renderedPage.status, html, method);
       } catch (error) {
         applicationLogger.error("request_failed", {

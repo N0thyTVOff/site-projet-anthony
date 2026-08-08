@@ -5,6 +5,7 @@ export interface ServerConfig {
   readonly port: number;
   readonly clientDirectory: string;
   readonly production: boolean;
+  readonly canonicalOrigin: string;
   readonly github: GitHubConfig;
 }
 
@@ -18,6 +19,7 @@ export interface GitHubConfig {
 const DEFAULT_PORT = 3000;
 const DEFAULT_GITHUB_CACHE_TTL_SECONDS = 300;
 const DEFAULT_GITHUB_REQUEST_TIMEOUT_MS = 10_000;
+const DEFAULT_CANONICAL_ORIGIN = "https://aviani.powernode.fr";
 const GITHUB_OWNER_PATTERN = /^(?!-)(?!.*--)[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/iu;
 
 function parsePort(value: string | undefined): number {
@@ -71,6 +73,26 @@ function loadGitHubConfig(
   return token ? { ...common, token } : common;
 }
 
+function parseCanonicalOrigin(value: string | undefined): string {
+  let url: URL;
+  try {
+    url = new URL(value?.trim() || DEFAULT_CANONICAL_ORIGIN);
+  } catch {
+    throw new Error("APP_CANONICAL_ORIGIN doit être une origine HTTPS valide.");
+  }
+  if (
+    url.protocol !== "https:" ||
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash
+  ) {
+    throw new Error("APP_CANONICAL_ORIGIN doit être une origine HTTPS valide.");
+  }
+  return url.origin;
+}
+
 export function loadServerConfig(
   environment: NodeJS.ProcessEnv = process.env,
   workingDirectory = process.cwd(),
@@ -91,6 +113,7 @@ export function loadServerConfig(
     port: parsePort(environment.APP_PORT),
     clientDirectory: resolve(workingDirectory, clientDirectoryValue),
     production,
+    canonicalOrigin: parseCanonicalOrigin(environment.APP_CANONICAL_ORIGIN),
     github: loadGitHubConfig(environment, production),
   };
 }

@@ -556,8 +556,35 @@ h2 {
   line-height: 1.6;
 }
 
-.back-link {
+.breadcrumbs {
   margin: 0 0 4rem;
+  font-size: 0.86rem;
+}
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.breadcrumbs li {
+  display: inline-flex;
+  gap: 0.55rem;
+  align-items: center;
+  color: var(--muted);
+}
+.breadcrumbs li:not(:last-child)::after {
+  color: var(--line-strong);
+  content: "/";
+}
+.breadcrumbs a {
+  color: var(--amber);
+  font-weight: 700;
+  text-decoration: none;
+}
+.breadcrumbs a:hover {
+  text-decoration: underline;
 }
 .project-detail__hero {
   display: grid;
@@ -1267,7 +1294,7 @@ footer h2 {
   .project-page {
     padding-top: 3rem;
   }
-  .back-link {
+  .breadcrumbs {
     margin-bottom: 2rem;
   }
   .project-detail__hero,

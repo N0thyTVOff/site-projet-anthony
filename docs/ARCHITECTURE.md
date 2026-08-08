@@ -79,9 +79,27 @@ Les liens externes annoncent l’ouverture d’un nouvel onglet, les vidéos exi
 sous-titres et le squelette de chargement désactive son animation lorsque la réduction des
 mouvements est demandée.
 
+## Référencement rendu par le serveur
+
+`server/seo.ts` produit pour chaque requête HTML un titre et une description en français, une URL
+canonique HTTPS, les cartes Open Graph et Twitter, puis un graphe JSON-LD cohérent avec le contenu
+visible. Le graphe contient la personne d’Anthony, le fil d’Ariane et, sur une fiche, le code source.
+`SoftwareApplication` n’est ajouté que lorsqu’un sujet GitHub identifie explicitement une
+application et qu’une démonstration publique existe ; aucune note ni aucun avis n’est créé.
+
+Une fiche est indexable seulement si elle n’a pas `noIndex`, possède une présentation minimale et
+montre une activité ou un langage GitHub. Les 404, les indisponibilités et les dépôts trop vides
+reçoivent à la fois une meta `noindex` et l’en-tête `X-Robots-Tag`. Le sitemap est recalculé depuis
+le même catalogue et reprend `updatedAt` comme date réelle. Les cartes sociales sont composées en
+SVG puis converties à la demande en PNG avec le nom, la description et le langage du projet.
+
+Les routes `/robots.txt`, `/sitemap.xml` et `/social/projects/:slug.png` sont traitées avant les
+ressources statiques. En production, l’origine configurée contrôle aussi les redirections HTTP et
+des hôtes alternatifs vers l’URL canonique.
+
 ## API interne
 
-Les fondations exposent trois routes en lecture seule :
+Les fondations exposent trois routes API en lecture seule :
 
 - `GET /api/health` : état minimal du processus ;
 - `GET /api/projects` : collection normalisée des dépôts GitHub publics éligibles ;

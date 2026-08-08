@@ -59,9 +59,13 @@ const editorialEntries = {
 Les champs disponibles couvrent le statut, la mise en avant, la motivation, le contexte, le public
 visé, les fonctionnalités, les enseignements, les médias, l’installation, la feuille de route,
 les problèmes connus, la démonstration, la documentation et les projets liés. `excluded: true`
-retire entièrement le dépôt du portfolio. `noIndex: true` conserve sa page mais demande aux
-futures métadonnées SEO de ne pas l’indexer. `aliases` génère les redirections depuis les anciens
-noms.
+retire entièrement le dépôt du portfolio. `noIndex: true` conserve sa page mais ajoute une meta et
+un en-tête HTTP `noindex`, tout en la retirant du sitemap. `aliases` génère les redirections depuis
+les anciens noms.
+
+Sans `noIndex`, le serveur vérifie aussi qu’un dépôt possède une description ou un contenu
+éditorial minimal et une activité GitHub avant de l’indexer. `APP_CANONICAL_ORIGIN` permet de tester
+une autre origine HTTPS, mais sa valeur de production doit rester l’URL publique définitive.
 
 La priorité est explicite : une propriété éditoriale renseignée remplace uniquement son équivalent
 d’affichage (`status`, `featured` ou `demoUrl`) ; toutes les autres données continuent de venir de

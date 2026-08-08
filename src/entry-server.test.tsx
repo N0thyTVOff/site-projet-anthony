@@ -32,6 +32,8 @@ describe("server rendering", () => {
     expect(result.status).toBe(200);
     expect(result.html).toContain("PrepaTrack");
     expect(result.html).toContain("Consulter le code sur GitHub");
+    expect(result.html).toContain('aria-label="Fil d’Ariane"');
+    expect(result.html).toContain('href="/projets"');
   });
 
   it("rend une page 404", () => {

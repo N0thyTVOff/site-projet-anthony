@@ -137,3 +137,13 @@ correspondant sans publier de secret ni de contenu de requête.
 
 Une limitation sans instantané utilisable ajoute un en-tête HTTP `Retry-After`. Le quota restant,
 le jeton et les détails de la réponse GitHub ne sont jamais transmis.
+
+## Routes publiques de référencement
+
+- `GET /robots.txt` référence le sitemap de l’origine canonique ;
+- `GET /sitemap.xml` liste l’accueil, le catalogue et chaque projet indexable avec son `updatedAt`
+  GitHub réel ;
+- `GET /social/projects/:slug.png` génère la carte sociale personnalisée d’un projet présenté.
+
+Ces routes acceptent aussi `HEAD`. Le sitemap et les cartes sont mis en cache cinq minutes ;
+`robots.txt` une heure. Un projet exclu ou inconnu n’expose aucune carte sociale.
